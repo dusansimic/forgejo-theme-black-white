@@ -208,7 +208,7 @@ Dev container details:
 
 ```
 mise.toml  package.json  pnpm-lock.yaml  tsconfig.json
-src/        palette.ts ramps.ts tokens.ts chroma.ts overrides.css parity-allowlist.ts
+src/        palette.ts ramps.ts tokens.ts chroma.ts (+ chroma.test.ts) overrides.css parity-allowlist.ts
 scripts/    build.ts swatches.ts supported.ts upstream-sync.ts check-parity.ts check-contrast.ts release.ts dev-init.sh dev.sh dev-lib.sh dev-seed.sh
             lib/ (css-vars.ts, support.ts)  fixtures/ (release-schedule.json for tests)
 dev/seed/               seed files for dev:seed

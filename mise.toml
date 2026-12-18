@@ -28,7 +28,7 @@ run = "node scripts/swatches.ts"
 
 [tasks.test]
 description = "Run unit tests"
-run = "node --test 'scripts/**/*.test.ts'"
+run = "node --test 'scripts/**/*.test.ts' 'src/**/*.test.ts'"
 
 [tasks."support:update"]
 description = "Refresh support.json and upstream/"
