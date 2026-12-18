@@ -38,6 +38,10 @@ run = ["node scripts/supported.ts", "node scripts/upstream-sync.ts"]
 description = "Check variable parity with upstream themes"
 run = "node scripts/check-parity.ts"
 
+[tasks.release]
+description = "Release: mise run release -- <major|minor|patch> [--dry-run]"
+run = "node scripts/release.ts"
+
 [tasks."check:contrast"]
 description = "Check color contrast"
 run = "node scripts/check-contrast.ts"

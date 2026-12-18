@@ -17,3 +17,4 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - Support for Forgejo 15 LTS and 17, with parity checks against the upstream themes.
 - Local Forgejo instances for development (`mise run dev:up`, `dev:seed`) with seed data for every page type.
 - QA tooling: `mise run check:contrast`, and Playwright screenshots of 19 pages in all theme variants (`mise run qa`, `mise run qa:matrix`).
+- Release tarball with CSS, locale file and install notes (`mise run release`).

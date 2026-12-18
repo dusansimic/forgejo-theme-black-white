@@ -2,5 +2,6 @@ node_modules/
 mise.local.toml
 .dev/
 test-results/
-screenshots/
+/screenshots/
 playwright-report/
+release/
