@@ -100,6 +100,17 @@ try {
   const readmeFile = join(root, "README.md");
   writeFileSync(readmeFile, updateReadmeTable(readFileSync(readmeFile, "utf8"), version, majors));
 
+  // 5b. Format the changed files, so the release commit passes `mise run check` (Prettier
+  // pads the README table columns).
+  execFileSync(
+    "pnpm",
+    ["exec", "prettier", "--write", "package.json", "CHANGELOG.md", "README.md"],
+    {
+      cwd: root,
+      stdio: "inherit",
+    },
+  );
+
   // 6. Tarball and checksum. The release commit is made now, so today (UTC) is its committer
   // date in UTC, which release:pack uses.
   const tarball = pack(root, version, majors, today);

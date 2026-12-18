@@ -24,7 +24,7 @@ A color theme for [Forgejo](https://forgejo.org). The light variant has a pure w
 
 | Theme version | Forgejo majors |
 | ------------- | -------------- |
-| 1.0.0 | 15 (LTS), 17 |
+| 1.0.0         | 15 (LTS), 17   |
 
 <!-- compat:end -->
 
