@@ -1,0 +1,6 @@
+node_modules/
+mise.local.toml
+.dev/
+test-results/
+screenshots/
+playwright-report/
