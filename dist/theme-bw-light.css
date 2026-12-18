@@ -304,3 +304,218 @@
   --color-thin-violet: #824eff;
   --color-violet-light: #906fff;
 }
+
+/* Syntax highlighting (Chroma). Generated from src/chroma.ts. */
+.chroma .bp {
+  color: #007a8f;
+} /* NameBuiltinPseudo */
+.chroma .c {
+  color: #6e6e6e;
+  font-style: italic;
+} /* Comment */
+.chroma .c1 {
+  color: #6e6e6e;
+  font-style: italic;
+} /* CommentSingle */
+.chroma .ch {
+  color: #6e6e6e;
+  font-style: italic;
+} /* CommentHashbang */
+.chroma .cm {
+  color: #6e6e6e;
+  font-style: italic;
+} /* CommentMultiline */
+.chroma .cp {
+  color: #d70080;
+} /* CommentPreproc */
+.chroma .cpf {
+  color: #d70080;
+} /* CommentPreprocFile */
+.chroma .cs {
+  color: #6e6e6e;
+  font-style: italic;
+} /* CommentSpecial */
+.chroma .dl {
+  color: #008039;
+} /* LiteralStringDelimiter */
+.chroma .fm {
+  color: #0066f0;
+} /* NameFunctionMagic */
+.chroma .gd {
+  color: #d00021;
+  background-color: #fce0e5;
+} /* GenericDeleted */
+.chroma .ge {
+  font-style: italic;
+} /* GenericEmph */
+.chroma .gh {
+  color: #0066f0;
+  font-weight: bold;
+} /* GenericHeading */
+.chroma .gi {
+  color: #007b36;
+  background-color: #e0f1e8;
+} /* GenericInserted */
+.chroma .go {
+  color: #3a3a3a;
+} /* GenericOutput */
+.chroma .gp {
+  color: #6e6e6e;
+} /* GenericPrompt */
+.chroma .gr {
+  color: #e00025;
+} /* GenericError */
+.chroma .gs {
+  font-weight: bold;
+} /* GenericStrong */
+.chroma .gt {
+  color: #e00025;
+} /* GenericTraceback */
+.chroma .gu {
+  color: #0066f0;
+  font-weight: bold;
+} /* GenericSubheading */
+.chroma .il {
+  color: #b45300;
+} /* LiteralNumberIntegerLong */
+.chroma .k {
+  color: #7e49fa;
+} /* Keyword */
+.chroma .kc {
+  color: #007a8f;
+} /* KeywordConstant */
+.chroma .kd {
+  color: #7e49fa;
+} /* KeywordDeclaration */
+.chroma .kn {
+  color: #7e49fa;
+} /* KeywordNamespace */
+.chroma .kp {
+  color: #7e49fa;
+} /* KeywordPseudo */
+.chroma .kr {
+  color: #7e49fa;
+} /* KeywordReserved */
+.chroma .kt {
+  color: #007a8f;
+} /* KeywordType */
+.chroma .m {
+  color: #b45300;
+} /* LiteralNumber */
+.chroma .mb {
+  color: #b45300;
+} /* LiteralNumberBin */
+.chroma .mf {
+  color: #b45300;
+} /* LiteralNumberFloat */
+.chroma .mh {
+  color: #b45300;
+} /* LiteralNumberHex */
+.chroma .mi {
+  color: #b45300;
+} /* LiteralNumberInteger */
+.chroma .mo {
+  color: #b45300;
+} /* LiteralNumberOct */
+.chroma .na {
+  color: #b45300;
+} /* NameAttribute */
+.chroma .nb {
+  color: #007a8f;
+} /* NameBuiltin */
+.chroma .nc {
+  color: #007a8f;
+} /* NameClass */
+.chroma .nd {
+  color: #d70080;
+} /* NameDecorator */
+.chroma .ne {
+  color: #e00025;
+} /* NameException */
+.chroma .nf {
+  color: #0066f0;
+} /* NameFunction */
+.chroma .ni {
+  color: #b45300;
+} /* NameEntity */
+.chroma .nl {
+  color: #007d6e;
+} /* NameLabel */
+.chroma .nn {
+  color: #3a3a3a;
+} /* NameNamespace */
+.chroma .no {
+  color: #b45300;
+} /* NameConstant */
+.chroma .nt {
+  color: #d70080;
+} /* NameTag */
+.chroma .nv {
+  color: #000000;
+} /* NameVariable */
+.chroma .nx {
+  color: #000000;
+} /* NameOther */
+.chroma .o {
+  color: #3a3a3a;
+} /* Operator */
+.chroma .ow {
+  color: #7e49fa;
+} /* OperatorWord */
+.chroma .p {
+  color: #3a3a3a;
+} /* Punctuation */
+.chroma .py {
+  color: #000000;
+} /* NameProperty */
+.chroma .s {
+  color: #008039;
+} /* LiteralString */
+.chroma .s1 {
+  color: #008039;
+} /* LiteralStringSingle */
+.chroma .s2 {
+  color: #008039;
+} /* LiteralStringDouble */
+.chroma .sa {
+  color: #008039;
+} /* LiteralStringAffix */
+.chroma .sb {
+  color: #008039;
+} /* LiteralStringBacktick */
+.chroma .sc {
+  color: #008039;
+} /* LiteralStringChar */
+.chroma .sd {
+  color: #6e6e6e;
+} /* LiteralStringDoc */
+.chroma .se {
+  color: #007d6e;
+} /* LiteralStringEscape */
+.chroma .sh {
+  color: #008039;
+} /* LiteralStringHeredoc */
+.chroma .si {
+  color: #007d6e;
+} /* LiteralStringInterpol */
+.chroma .sr {
+  color: #007d6e;
+} /* LiteralStringRegex */
+.chroma .ss {
+  color: #008039;
+} /* LiteralStringSymbol */
+.chroma .sx {
+  color: #008039;
+} /* LiteralStringOther */
+.chroma .vc {
+  color: #000000;
+} /* NameVariableClass */
+.chroma .vg {
+  color: #000000;
+} /* NameVariableGlobal */
+.chroma .vi {
+  color: #000000;
+} /* NameVariableInstance */
+.chroma .vm {
+  color: #000000;
+} /* NameVariableMagic */

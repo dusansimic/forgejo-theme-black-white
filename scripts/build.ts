@@ -4,6 +4,7 @@ import { format, resolveConfig } from "prettier";
 import { parseRootVars, stripComments } from "./lib/css-vars.ts";
 import { readSupport } from "./lib/support.ts";
 import { tokens } from "../src/tokens.ts";
+import { chroma } from "../src/chroma.ts";
 import type { Mode } from "../src/palette.ts";
 
 const root = new URL("../", import.meta.url);
@@ -69,6 +70,8 @@ function modeCss(mode: Mode, order: string[]): string {
     ":root {",
     ...lines,
     "}",
+    "",
+    chroma(mode),
     overrides(),
   ].join("\n");
 }
