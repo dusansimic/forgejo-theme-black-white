@@ -18,3 +18,4 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - Local Forgejo instances for development (`mise run dev:up`, `dev:seed`) with seed data for every page type.
 - QA tooling: `mise run check:contrast`, and Playwright screenshots of 19 pages in all theme variants (`mise run qa`, `mise run qa:matrix`).
 - Release tarball with CSS, locale file and install notes (`mise run release`).
+- GitHub Actions workflow that publishes a release with the tarball and checksum when a version tag is pushed (`mise run release:pack`, `mise run release:notes`).

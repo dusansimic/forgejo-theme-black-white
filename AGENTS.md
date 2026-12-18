@@ -162,8 +162,10 @@ Status on 2026-12-18:
    - rebuilds `dist/`
    - updates the README compatibility table
    - commits `chore(release): vX.Y.Z` and creates the annotated tag `vX.Y.Z`
-   - creates `release/forgejo-theme-bw-vX.Y.Z.tar.gz` (`css/`, locale file in `forgejo-18+/`, `INSTALL.md` from `scripts/templates/INSTALL.md`, `LICENSE`; deterministic `tar` + `gzip -n`; `release/` is gitignored)
+   - creates `release/forgejo-theme-bw-vX.Y.Z.tar.gz` and `.sha256` (`css/`, locale file in `forgejo-18+/`, `INSTALL.md` from `scripts/templates/INSTALL.md`, `LICENSE`; deterministic `tar` + `gzip -n`; `release/` is gitignored)
 3. **Do not push, publish a release or delete tags without approval from Dušan.**
+4. After approval, push the branch and the tag: `git push origin <branch> vX.Y.Z`. The workflow `.github/workflows/release.yml` runs on the tag. It checks that the tag matches `package.json`, runs `mise run check` and `mise run test`, builds the tarball with `mise run release:pack`, and creates the GitHub release with the tarball, the `.sha256` file and the CHANGELOG section (`mise run release:notes`) as notes. A tag with `-` in it gives a pre-release.
+5. **CI creates the GitHub release from the pushed tag. Never create it by hand, unless CI fails.** The tarball is the same on every machine, because the file dates are the committer date of the commit. To compare, run `mise run release:pack` on the tagged commit and check the `.sha256` file.
 
 ## 6. Tooling
 
@@ -175,26 +177,28 @@ All tools come from **mise**. Node packages come from **pnpm**. Do not install a
 
 Planned mise tasks:
 
-| Task                     | Purpose                                                                                                |
-| ------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `fmt` / `lint`           | Prettier, Stylelint, `tsc --noEmit`                                                                    |
-| `build`                  | write `dist/*.css` from `src/` (must be deterministic)                                                 |
-| `swatches`               | write `screenshots/swatches.html`: color chips of all tokens, light and dark                           |
-| `check`                  | lint + parity + contrast + "`dist/` is up to date"                                                     |
-| `support:update`         | refresh `support.json` and `upstream/`                                                                 |
-| `test`                   | unit tests (`node --test`)                                                                             |
-| `dev:init [--force]`     | choose 4+ free ports from 3000 and a container prefix; write `mise.local.toml` (kept unless `--force`) |
-| `dev:up [major]`         | start a Forgejo container (default: newest supported major); wait for `/api/healthz`                   |
-| `dev:down [major\|all]`  | remove the container(s); `.dev/<major>` data stays (default: all)                                      |
-| `dev:logs [major]`       | follow the container log                                                                               |
-| `dev:reset [major\|all]` | remove container(s) and `.dev/<major>` (default: all)                                                  |
-| `dev:seed [major]`       | test data through the API (idempotent), files from `dev/seed/`                                         |
-| `dev [major]`            | `build`, `dev:up`, then `mise watch dev:rebuild` (rebuilds `dist/` when `src/**` changes)              |
-| `check:contrast`         | contrast table for light and dark mode; exit 1 on a failure                                            |
-| `qa [major]`             | `check`, `build`, then screenshots against one instance (starts and seeds it)                          |
-| `qa:shots [major]`       | screenshots only (no `check`)                                                                          |
-| `qa:matrix`              | every supported major, then preview majors, one after another. A preview failure prints WARN only      |
-| `release -- <bump>`      | see the release runbook (`scripts/release.ts`, helpers and tests in `scripts/lib/release*.ts`)         |
+| Task                      | Purpose                                                                                                              |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `fmt` / `lint`            | Prettier, Stylelint, `tsc --noEmit`                                                                                  |
+| `build`                   | write `dist/*.css` from `src/` (must be deterministic)                                                               |
+| `swatches`                | write `screenshots/swatches.html`: color chips of all tokens, light and dark                                         |
+| `check`                   | lint + parity + contrast + "`dist/` is up to date"                                                                   |
+| `support:update`          | refresh `support.json` and `upstream/`                                                                               |
+| `test`                    | unit tests (`node --test`)                                                                                           |
+| `dev:init [--force]`      | choose 4+ free ports from 3000 and a container prefix; write `mise.local.toml` (kept unless `--force`)               |
+| `dev:up [major]`          | start a Forgejo container (default: newest supported major); wait for `/api/healthz`                                 |
+| `dev:down [major\|all]`   | remove the container(s); `.dev/<major>` data stays (default: all)                                                    |
+| `dev:logs [major]`        | follow the container log                                                                                             |
+| `dev:reset [major\|all]`  | remove container(s) and `.dev/<major>` (default: all)                                                                |
+| `dev:seed [major]`        | test data through the API (idempotent), files from `dev/seed/`                                                       |
+| `dev [major]`             | `build`, `dev:up`, then `mise watch dev:rebuild` (rebuilds `dist/` when `src/**` changes)                            |
+| `check:contrast`          | contrast table for light and dark mode; exit 1 on a failure                                                          |
+| `qa [major]`              | `check`, `build`, then screenshots against one instance (starts and seeds it)                                        |
+| `qa:shots [major]`        | screenshots only (no `check`)                                                                                        |
+| `qa:matrix`               | every supported major, then preview majors, one after another. A preview failure prints WARN only                    |
+| `release -- <bump>`       | see the release runbook (`scripts/release.ts`, helpers and tests in `scripts/lib/release*.ts`)                       |
+| `release:pack`            | write `release/forgejo-theme-bw-vX.Y.Z.tar.gz` and `.sha256` from the current tree (file date = HEAD committer date) |
+| `release:notes [version]` | print the CHANGELOG section of a version, without the heading; fails if it is missing                                |
 
 QA details:
 
@@ -221,8 +225,9 @@ Dev container details:
 ```
 mise.toml  package.json  pnpm-lock.yaml  tsconfig.json
 src/        palette.ts ramps.ts tokens.ts chroma.ts (+ chroma.test.ts) overrides.css overrides-light.css overrides-dark.css (the last two are optional) parity-allowlist.ts
-scripts/    build.ts swatches.ts supported.ts upstream-sync.ts check-parity.ts check-contrast.ts release.ts dev-init.sh dev.sh dev-lib.sh dev-seed.sh
-            lib/ (css-vars.ts, support.ts)  fixtures/ (release-schedule.json for tests)
+scripts/    build.ts swatches.ts supported.ts upstream-sync.ts check-parity.ts check-contrast.ts release.ts pack.ts release-notes.ts dev-init.sh dev.sh dev-lib.sh dev-seed.sh
+            lib/ (css-vars.ts, support.ts, release.ts, pack.ts)  fixtures/ (release-schedule.json for tests)
+.github/workflows/      release.yml (publishes the GitHub release when a tag vX.Y.Z is pushed)
 dev/seed/               seed files for dev:seed
 support.json            generated, committed
 upstream/<tag>/         upstream reference CSS, committed

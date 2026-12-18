@@ -86,3 +86,18 @@ export function updateReadmeTable(text: string, version: string, majors: string)
   ].join("\n");
   return `${text.slice(0, start + startMarker.length)}\n\n${table}\n\n${text.slice(end)}`;
 }
+
+/** Returns the body of the `## [version] - date` section, without the heading. */
+export function extractReleaseNotes(text: string, version: string): string {
+  const lines = text.split("\n");
+  const start = lines.findIndex((line) => line.startsWith(`## [${version}]`));
+  if (start === -1) throw new Error(`CHANGELOG.md has no section '## [${version}]'.`);
+  let end = lines.findIndex((line, i) => i > start && /^(## \[|\[[^\]]+\]: )/.test(line));
+  if (end === -1) end = lines.length;
+  const body = lines
+    .slice(start + 1, end)
+    .join("\n")
+    .trim();
+  if (body === "") throw new Error(`The CHANGELOG.md section '## [${version}]' is empty.`);
+  return `${body}\n`;
+}

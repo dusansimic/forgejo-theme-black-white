@@ -15,6 +15,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { pack } from "./lib/pack.ts";
 import { bumpVersion, majorsText, updateChangelog, updateReadmeTable } from "./lib/release.ts";
 import type { Bump } from "./lib/release.ts";
 import type { Support } from "./lib/support.ts";
@@ -99,40 +100,9 @@ try {
   const readmeFile = join(root, "README.md");
   writeFileSync(readmeFile, updateReadmeTable(readFileSync(readmeFile, "utf8"), version, majors));
 
-  // 6. Tarball
-  const stage = mkdtempSync(join(tmpdir(), "bw-stage-"));
-  mkdirSync(join(stage, "css"));
-  for (const mode of ["light", "dark", "auto"]) {
-    cpSync(join(root, `dist/theme-bw-${mode}.css`), join(stage, `css/theme-bw-${mode}.css`));
-  }
-  mkdirSync(join(stage, "forgejo-18+/options/locale_next"), { recursive: true });
-  cpSync(
-    join(root, "locale_next/locale_en-US.json"),
-    join(stage, "forgejo-18+/options/locale_next/locale_en-US.json"),
-  );
-  writeFileSync(
-    join(stage, "INSTALL.md"),
-    readFileSync(join(root, "scripts/templates/INSTALL.md"), "utf8")
-      .replaceAll("{{VERSION}}", version)
-      .replaceAll("{{MAJORS}}", majors),
-  );
-  cpSync(join(root, "LICENSE"), join(stage, "LICENSE"));
-  mkdirSync(join(root, "release"), { recursive: true });
-  const tarball = join(root, "release", `forgejo-theme-bw-${tag}.tar.gz`);
-  execFileSync(
-    "bash",
-    [
-      "-c",
-      'set -o pipefail; tar --sort=name --mtime="$1T00:00:00Z" --owner=0 --group=0 --numeric-owner ' +
-        '-cf - -C "$2" css forgejo-18+ INSTALL.md LICENSE | gzip -n -9 > "$3"',
-      "bash",
-      today,
-      stage,
-      tarball,
-    ],
-    { stdio: "inherit" },
-  );
-  rmSync(stage, { recursive: true });
+  // 6. Tarball and checksum. The release commit is made now, so today (UTC) is its committer
+  // date in UTC, which release:pack uses.
+  const tarball = pack(root, version, majors, today);
 
   // 7. Report, commit and tag
   const section = readFileSync(changelogFile, "utf8")
@@ -167,7 +137,8 @@ try {
     console.log("\nReminder: qa:matrix must have passed for every supported major.");
     console.log("Next steps (manual, need approval from the owner):");
     console.log(`  git push origin <branch> ${tag}`);
-    console.log(`  Create a release page for ${tag} and attach ${tarball}`);
+    console.log("  The GitHub Actions workflow then publishes the release with the tarball.");
+    console.log("  Check it with: mise run release:pack (same sha256 as the CI build).");
   }
 } finally {
   if (tempDir) rmSync(tempDir, { recursive: true, force: true });

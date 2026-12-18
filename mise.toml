@@ -42,6 +42,14 @@ run = "node scripts/check-parity.ts"
 description = "Release: mise run release -- <major|minor|patch> [--dry-run]"
 run = "node scripts/release.ts"
 
+[tasks."release:pack"]
+description = "Build release/forgejo-theme-bw-vX.Y.Z.tar.gz and its .sha256 from the current tree"
+run = "node scripts/pack.ts"
+
+[tasks."release:notes"]
+description = "Print the CHANGELOG section of a version (default: package.json version)"
+run = "node scripts/release-notes.ts"
+
 [tasks."check:contrast"]
 description = "Check color contrast"
 run = "node scripts/check-contrast.ts"
