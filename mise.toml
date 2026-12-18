@@ -1,6 +1,7 @@
 [tools]
 node = "26"
 pnpm = "12"
+watchexec = "latest"
 
 # mise.local.toml (gitignored) is loaded by mise automatically.
 # Per-worktree values go there.
@@ -48,3 +49,48 @@ run = "bash scripts/check-dist.sh"
 [tasks.check]
 description = "lint + parity + contrast + dist up-to-date"
 depends = ["lint", "check:parity", "check:contrast", "check:dist"]
+
+# Dev instances. Per-worktree values (FORGEJO_PORT_BASE, FORGEJO_INSTANCE) come from mise.local.toml.
+[tasks."dev:init"]
+description = "Choose free ports and an instance name for this worktree (writes mise.local.toml)"
+usage = 'flag "--force" help="Replace an existing mise.local.toml"'
+run = 'bash scripts/dev-init.sh ${usage_force:+--force}'
+
+[tasks."dev:up"]
+description = "Start a local Forgejo instance (default: newest supported major)"
+usage = 'arg "[major]" help="Forgejo major, for example 17"'
+run = 'bash scripts/dev.sh up "${usage_major:-}"'
+
+[tasks."dev:down"]
+description = "Remove the instance container (data stays)"
+usage = 'arg "[major]" help="Forgejo major or all (default: all)"'
+run = 'bash scripts/dev.sh down "${usage_major:-all}"'
+
+[tasks."dev:logs"]
+description = "Follow the instance logs"
+usage = 'arg "[major]" help="Forgejo major (default: newest supported)"'
+run = 'bash scripts/dev.sh logs "${usage_major:-}"'
+
+[tasks."dev:reset"]
+description = "Remove the container and the .dev/<major> data"
+usage = 'arg "[major]" help="Forgejo major or all (default: all)"'
+run = 'bash scripts/dev.sh reset "${usage_major:-all}"'
+
+[tasks."dev:seed"]
+description = "Create test data through the API (idempotent)"
+usage = 'arg "[major]" help="Forgejo major (default: newest supported)"'
+run = 'bash scripts/dev-seed.sh "${usage_major:-}"'
+
+[tasks."dev:rebuild"]
+description = "Rebuild dist/ (used by mise watch)"
+sources = ["src/**", "scripts/build.ts", "scripts/lib/**"]
+run = "node scripts/build.ts"
+
+[tasks.dev]
+description = "Build, start the instance, rebuild dist/ when src/ changes"
+usage = 'arg "[major]" help="Forgejo major (default: newest supported)"'
+run = [
+  "mise run build",
+  "mise run dev:up ${usage_major:-}",
+  "mise watch dev:rebuild",
+]

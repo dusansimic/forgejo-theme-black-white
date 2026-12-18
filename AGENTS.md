@@ -173,27 +173,35 @@ All tools come from **mise**. Node packages come from **pnpm**. Do not install a
 
 Planned mise tasks:
 
-| Task                                                     | Purpose                                                                                     |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `fmt` / `lint`                                           | Prettier, Stylelint, `tsc --noEmit`                                                         |
-| `build`                                                  | write `dist/*.css` from `src/` (must be deterministic)                                      |
-| `swatches`                                               | write `screenshots/swatches.html`: color chips of all tokens, light and dark                |
-| `check`                                                  | lint + parity + contrast + "`dist/` is up to date"                                          |
-| `support:update`                                         | refresh `support.json` and `upstream/`                                                      |
-| `test`                                                   | unit tests (`node --test`)                                                                  |
-| `dev:init`                                               | choose free ports (base port + 1 per major) and a container prefix for this worktree        |
-| `dev:up [major]` / `dev:down` / `dev:logs` / `dev:reset` | local Forgejo instance (`codeberg.org/forgejo/forgejo:<major>-rootless`, podman by default) |
-| `dev:seed`                                               | test data through the API (idempotent)                                                      |
-| `dev`                                                    | build, start the instance, rebuild on changes                                               |
-| `qa [major]` / `qa:matrix`                               | checks + Playwright screenshots, for one major or all supported majors (one after another)  |
-| `release -- <bump>`                                      | see the release runbook                                                                     |
+| Task                       | Purpose                                                                                                |
+| -------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `fmt` / `lint`             | Prettier, Stylelint, `tsc --noEmit`                                                                    |
+| `build`                    | write `dist/*.css` from `src/` (must be deterministic)                                                 |
+| `swatches`                 | write `screenshots/swatches.html`: color chips of all tokens, light and dark                           |
+| `check`                    | lint + parity + contrast + "`dist/` is up to date"                                                     |
+| `support:update`           | refresh `support.json` and `upstream/`                                                                 |
+| `test`                     | unit tests (`node --test`)                                                                             |
+| `dev:init [--force]`       | choose 4+ free ports from 3000 and a container prefix; write `mise.local.toml` (kept unless `--force`) |
+| `dev:up [major]`           | start a Forgejo container (default: newest supported major); wait for `/api/healthz`                   |
+| `dev:down [major\|all]`    | remove the container(s); `.dev/<major>` data stays (default: all)                                      |
+| `dev:logs [major]`         | follow the container log                                                                               |
+| `dev:reset [major\|all]`   | remove container(s) and `.dev/<major>` (default: all)                                                  |
+| `dev:seed [major]`         | test data through the API (idempotent), files from `dev/seed/`                                         |
+| `dev [major]`              | `build`, `dev:up`, then `mise watch dev:rebuild` (rebuilds `dist/` when `src/**` changes)              |
+| `qa [major]` / `qa:matrix` | checks + Playwright screenshots, for one major or all supported majors (one after another)             |
+| `release -- <bump>`        | see the release runbook                                                                                |
 
 Dev container details:
 
-- `dist/` is mounted read-only at `/var/lib/gitea/custom/public/assets/css`.
-- `locale_next/` is mounted at `/var/lib/gitea/custom/options/locale_next`, **only for major ≥ 18**.
-- Environment: `FORGEJO__security__INSTALL_LOCK=true`, `FORGEJO__database__DB_TYPE=sqlite3`, `FORGEJO__server__STATIC_CACHE_TIME=1s`, and `FORGEJO__ui__THEMES=bw-auto,bw-light,bw-dark,forgejo-auto,forgejo-light,forgejo-dark`.
-- Bind ports to `127.0.0.1` only.
+- Scripts: `scripts/dev-init.sh`, `scripts/dev.sh` (up, down, logs, reset), `scripts/dev-seed.sh`, shared helpers in `scripts/dev-lib.sh`. Seed files are in `dev/seed/` (tracked). Needs `jq`, `curl`, `ss` and `skopeo`.
+- `dev:init` writes `FORGEJO_PORT_BASE` and `FORGEJO_INSTANCE` (`forgejo-bw-<first 8 hex of sha1 of the worktree path>`) to `mise.local.toml`.
+- Entry `n` of `support.json` (`supported`, then `preview`, in order) uses port `FORGEJO_PORT_BASE + n`, container `${FORGEJO_INSTANCE}-<major>` and data dir `.dev/<major>`. The URL is `http://127.0.0.1:<port>`. Ports bind to `127.0.0.1` only.
+- `CONTAINER_CLI` is `podman` by default (`docker` also works).
+- Image: `codeberg.org/forgejo/forgejo:<major>-rootless`. A preview major with no image there uses `codeberg.org/forgejo-experimental/forgejo:<major>-rootless` (checked with `skopeo inspect`). If neither exists, `dev:up` prints a message and skips.
+- Mounts: `.dev/<major>` at `/var/lib/gitea` (data, `custom/conf/app.ini` with the generated secrets, token file `.dev/<major>/token`), `dist/` read-only at `/var/lib/gitea/custom/public/assets/css`, and `locale_next/` read-only at `/var/lib/gitea/custom/options/locale_next`, **only for major ≥ 18**. The rootless image has `GITEA_CUSTOM=/var/lib/gitea/custom` and `GITEA_APP_INI=/var/lib/gitea/custom/conf/app.ini`.
+- Podman: `--userns=keep-id:uid=1000,gid=1000` (the image user `git` is uid 1000), and mounts use `:z` (shared SELinux label, so several containers can mount `dist/`; `:Z` would break the second container). The script creates the mount point directories on the host first. Without that, they belong to a sub-uid and the container cannot write to `custom/`. `dev:reset` uses `podman unshare rm -rf`.
+- Environment: `FORGEJO__security__INSTALL_LOCK=true`, `FORGEJO__database__DB_TYPE=sqlite3`, `FORGEJO__server__ROOT_URL=http://127.0.0.1:<port>/`, `FORGEJO__server__STATIC_CACHE_TIME=1s`, `FORGEJO__ui__DEFAULT_THEME=bw-auto`, `FORGEJO__ui__THEMES=bw-auto,bw-light,bw-dark,forgejo-auto,forgejo-light,forgejo-dark`, `FORGEJO__service__DISABLE_REGISTRATION=true`, `FORGEJO__repository__ENABLE_PUSH_CREATE_USER=true`, SSH disabled.
+- Seed data: users `dev` (admin) and `alice`, both with password `dev-password-123`; org `acme`; repo `dev/showcase` (README with alerts, mermaid and code; `src/`, `scripts/`; `ansi.sh-session`, because Forgejo's console renderer only handles `.sh-session` files); labels in every accent color and scoped labels; milestone, 3 issues, an open PR with a review comment, a merged PR, release `v0.1.0`, a wiki page, star and watch from alice.
 - The container paths for users of the root image are `/data/gitea/...`. Those of the rootless image are `/var/lib/gitea/custom/...`.
 
 ## 7. Repository layout (planned)
@@ -201,8 +209,9 @@ Dev container details:
 ```
 mise.toml  package.json  pnpm-lock.yaml  tsconfig.json
 src/        palette.ts ramps.ts tokens.ts chroma.ts overrides.css parity-allowlist.ts
-scripts/    build.ts swatches.ts supported.ts upstream-sync.ts check-parity.ts check-contrast.ts release.ts dev-init.sh dev-seed.sh
+scripts/    build.ts swatches.ts supported.ts upstream-sync.ts check-parity.ts check-contrast.ts release.ts dev-init.sh dev.sh dev-lib.sh dev-seed.sh
             lib/ (css-vars.ts, support.ts)  fixtures/ (release-schedule.json for tests)
+dev/seed/               seed files for dev:seed
 support.json            generated, committed
 upstream/<tag>/         upstream reference CSS, committed
 dist/                   generated, committed (never edit by hand)
