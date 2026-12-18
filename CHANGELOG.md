@@ -7,6 +7,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-18
+
+Tested with Forgejo: v15.0.14, v17.0.4
+
 ### Added
 
 - Black & White theme in three variants: `bw-light` (white page, black text), `bw-dark` (black page, white text) and `bw-auto` (follows the system setting).
