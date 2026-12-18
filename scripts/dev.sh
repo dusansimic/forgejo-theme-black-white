@@ -5,16 +5,34 @@ cd "$(dirname "$0")/.."
 source scripts/dev-lib.sh
 
 # Print the image for a major. Preview majors may only exist as RC images
-# in the forgejo-experimental registry namespace.
+# in the forgejo-experimental registry namespace. A local image is used without
+# a registry check. Return codes: 0 found, 1 no image, 2 the registry check
+# failed (dev_image_remote prints the error).
 resolve_image() {
-  local major="$1" main exp
+  local major="$1" main exp ref is_preview rc
   main="codeberg.org/forgejo/forgejo:${major}-rootless"
   exp="codeberg.org/forgejo-experimental/forgejo:${major}-rootless"
-  if $CLI image exists "$main" 2>/dev/null; then echo "$main"; return 0; fi
-  if skopeo inspect --no-tags "docker://$main" >/dev/null 2>&1; then echo "$main"; return 0; fi
-  if [ "$(jq -r --argjson m "$major" '[.preview[] | select(.major == $m)] | length' support.json)" -gt 0 ]; then
-    if skopeo inspect --no-tags "docker://$exp" >/dev/null 2>&1; then echo "$exp"; return 0; fi
-  fi
+  is_preview="$(jq -r --argjson m "$major" '[.preview[] | select(.major == $m)] | length > 0' support.json)"
+  local refs=("$main")
+  [ "$is_preview" = "true" ] && refs+=("$exp")
+  for ref in "${refs[@]}"; do
+    if dev_image_local "$ref"; then
+      echo "$ref"
+      return 0
+    fi
+  done
+  for ref in "${refs[@]}"; do
+    rc=0
+    dev_image_remote "$ref" || rc=$?
+    case "$rc" in
+      0)
+        echo "$ref"
+        return 0
+        ;;
+      1) ;;
+      *) return 2 ;;
+    esac
+  done
   return 1
 }
 
@@ -41,15 +59,21 @@ up_one() {
   if dev_exists "$name"; then
     $CLI start "$name" >/dev/null
   else
-    if ! image="$(resolve_image "$major")"; then
+    local rc=0
+    image="$(resolve_image "$major")" || rc=$?
+    if [ "$rc" -eq 1 ]; then
       echo "No image for Forgejo $major (not in codeberg.org/forgejo/forgejo or forgejo-experimental/forgejo). Skipping." >&2
       return 2
+    elif [ "$rc" -ne 0 ]; then
+      echo "Cannot check the image for Forgejo $major (see the error above). Skipping." >&2
+      return 3
     fi
     # Create the mount points as the host user. Otherwise the runtime creates them
     # as root and the "git" user cannot write to custom/.
     mkdir -p dist locale_next "$data/custom/public/assets/css" "$data/custom/options/locale_next"
     local args=(run -d --name "$name" -p "127.0.0.1:${port}:3000")
     # Rootless podman: map the host user to uid/gid 1000 (user "git" in the image).
+    # shellcheck disable=SC2054 # the comma is part of the value
     [ "$CLI" = "podman" ] && args+=(--userns=keep-id:uid=1000,gid=1000)
     # "z" (shared label) lets several containers mount the same files on SELinux hosts.
     local z=""
@@ -59,6 +83,7 @@ up_one() {
     if [ "$major" -ge 18 ]; then
       args+=(-v "$REPO_ROOT/locale_next:/var/lib/gitea/custom/options/locale_next:ro$z")
     fi
+    # shellcheck disable=SC2054 # the commas are part of the THEMES value
     args+=(
       -e FORGEJO__security__INSTALL_LOCK=true
       -e FORGEJO__database__DB_TYPE=sqlite3

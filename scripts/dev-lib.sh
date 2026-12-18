@@ -54,3 +54,37 @@ dev_targets() {
 
 dev_is_running() { [ "$($CLI inspect -f '{{.State.Running}}' "$1" 2>/dev/null || true)" = "true" ]; }
 dev_exists() { $CLI inspect "$1" >/dev/null 2>&1; }
+
+# Is the image in local storage? "image inspect" works with podman and docker
+# (docker has no "image exists").
+dev_image_local() { $CLI image inspect "$1" >/dev/null 2>&1; }
+
+# Does the image exist in its registry? Return codes:
+#   0  it exists
+#   1  the registry says it does not exist ("manifest unknown")
+#   2  the check failed for another reason (network, 5xx, timeout) after all tries.
+#      The last skopeo error goes to stderr.
+# Other errors are tried again after each delay in DEV_SKOPEO_DELAYS (seconds).
+# DEV_SKOPEO_TIMEOUT limits each skopeo call.
+dev_image_remote() {
+  local ref="$1" err rc delay try=1
+  local timeout="${DEV_SKOPEO_TIMEOUT:-30s}"
+  local delays="${DEV_SKOPEO_DELAYS-2 5}"
+  for delay in $delays ""; do
+    rc=0
+    err="$(skopeo --command-timeout "$timeout" inspect --no-tags "docker://$ref" 2>&1 >/dev/null)" || rc=$?
+    [ "$rc" -eq 0 ] && return 0
+    # skopeo exits with 2 when the image is not found. The message is the fallback.
+    if [ "$rc" -eq 2 ] || grep -qiE 'manifest unknown|name unknown' <<<"$err"; then
+      return 1
+    fi
+    [ -z "$delay" ] && break
+    echo "Image check for $ref failed (try $try): $(tail -n 1 <<<"$err")" >&2
+    echo "Trying again in ${delay}s." >&2
+    sleep "$delay"
+    try=$((try + 1))
+  done
+  echo "Cannot check image $ref after $try tries. skopeo error:" >&2
+  echo "$err" >&2
+  return 2
+}
