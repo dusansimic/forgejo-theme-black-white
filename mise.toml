@@ -21,6 +21,10 @@ run = [
 description = "Write dist/*.css from src/"
 run = "node scripts/build.ts"
 
+[tasks.swatches]
+description = "Write screenshots/swatches.html (color chips of all tokens, light and dark)"
+run = "node scripts/swatches.ts"
+
 [tasks.test]
 description = "Run unit tests"
 run = "node --test 'scripts/**/*.test.ts'"

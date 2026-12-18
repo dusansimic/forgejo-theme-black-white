@@ -1,0 +1,7 @@
+/*
+ * Selector overrides. Append-only escape hatch.
+ *
+ * Variables first. Add a rule here only when a screenshot shows a wrong color
+ * that no variable controls. Each rule needs a comment that names the page and
+ * the reason. Do not copy upstream selector rules that already use variables.
+ */
