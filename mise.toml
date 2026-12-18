@@ -21,6 +21,14 @@ run = [
 description = "Write dist/*.css from src/"
 run = "node scripts/build.ts"
 
+[tasks.test]
+description = "Run unit tests"
+run = "node --test 'scripts/**/*.test.ts'"
+
+[tasks."support:update"]
+description = "Refresh support.json and upstream/"
+run = ["node scripts/supported.ts", "node scripts/upstream-sync.ts"]
+
 [tasks."check:parity"]
 description = "Check variable parity with upstream themes"
 run = "node scripts/check-parity.ts"

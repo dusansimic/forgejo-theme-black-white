@@ -1,0 +1,29 @@
+{
+  "generated": "2026-12-18",
+  "supported": [
+    {
+      "major": 15,
+      "lts": true,
+      "release": "2026-04-16",
+      "eol": "2027-07-15",
+      "tag": "v15.0.14"
+    },
+    {
+      "major": 17,
+      "lts": false,
+      "release": "2026-10-15",
+      "eol": "2027-01-28",
+      "tag": "v17.0.4"
+    }
+  ],
+  "preview": [
+    {
+      "major": 18,
+      "lts": false,
+      "release": "2027-01-14",
+      "eol": "2027-04-29",
+      "tag": null,
+      "branch": "v18.0/forgejo"
+    }
+  ]
+}

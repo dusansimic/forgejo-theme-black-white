@@ -179,6 +179,7 @@ Planned mise tasks:
 | `build`                                                  | write `dist/*.css` from `src/` (must be deterministic)                                      |
 | `check`                                                  | lint + parity + contrast + "`dist/` is up to date"                                          |
 | `support:update`                                         | refresh `support.json` and `upstream/`                                                      |
+| `test`                                                   | unit tests (`node --test`)                                                                  |
 | `dev:init`                                               | choose free ports (base port + 1 per major) and a container prefix for this worktree        |
 | `dev:up [major]` / `dev:down` / `dev:logs` / `dev:reset` | local Forgejo instance (`codeberg.org/forgejo/forgejo:<major>-rootless`, podman by default) |
 | `dev:seed`                                               | test data through the API (idempotent)                                                      |
@@ -198,8 +199,9 @@ Dev container details:
 
 ```
 mise.toml  package.json  pnpm-lock.yaml  tsconfig.json
-src/        palette.ts ramps.ts tokens.ts chroma.ts overrides.css
+src/        palette.ts ramps.ts tokens.ts chroma.ts overrides.css parity-allowlist.ts
 scripts/    build.ts supported.ts upstream-sync.ts check-parity.ts check-contrast.ts release.ts dev-init.sh dev-seed.sh
+            lib/ (css-vars.ts, support.ts)  fixtures/ (release-schedule.json for tests)
 support.json            generated, committed
 upstream/<tag>/         upstream reference CSS, committed
 dist/                   generated, committed (never edit by hand)
