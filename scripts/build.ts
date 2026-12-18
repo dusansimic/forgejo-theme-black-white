@@ -40,8 +40,9 @@ function header(kind: string): string {
   ].join("\n");
 }
 
-function overrides(): string {
-  const file = new URL("src/overrides.css", root);
+/** Reads `src/<name>`. A missing file or a file with only comments adds nothing. */
+function overrides(name: string): string {
+  const file = new URL(`src/${name}`, root);
   if (!existsSync(file)) return "";
   const text = readFileSync(file, "utf8");
   // A file with only comments adds nothing to the output.
@@ -72,7 +73,8 @@ function modeCss(mode: Mode, order: string[]): string {
     "}",
     "",
     chroma(mode),
-    overrides(),
+    overrides("overrides.css"),
+    overrides(`overrides-${mode}.css`),
   ].join("\n");
 }
 

@@ -34,6 +34,11 @@ const PAGES: Page_[] = [
     wait: "#diff-file-boxes, .diff-file-box",
   },
   { name: "pr-conversation", path: (ids) => `${REPO}/pulls/${ids.pr}`, wait: ".timeline" },
+  {
+    name: "repo-settings",
+    path: () => `${REPO}/settings`,
+    wait: ".danger.segment, .ui.danger",
+  },
   { name: "labels", path: () => `${REPO}/labels`, wait: ".label-list, .ui.label" },
   { name: "releases", path: () => `${REPO}/releases`, wait: "#release-list, .release-list" },
   {

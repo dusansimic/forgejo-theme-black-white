@@ -73,6 +73,8 @@ Rules:
 - Do not load external URLs or fonts.
 - Also remap the upstream gray scales (`--zinc-*` in light mode, `--steel-*` in dark mode) to neutral grays. Some upstream rules use these scales directly.
 - Use variables first. Add a selector rule in `src/overrides.css` only when a screenshot shows a wrong color that no variable controls. Each rule needs a comment that gives the page and the reason. Do not copy upstream selector rules that already use variables.
+- `src/overrides.css` is appended to both modes. Optional `src/overrides-light.css` and `src/overrides-dark.css` are appended after it, only to the matching build. Use them when a rule is right for one mode only (for example, upstream dark fills basic red buttons, upstream light outlines them). A missing file or a file with only comments adds nothing.
+- Do not override `.basic` colored buttons and labels in `overrides.css`. Upstream draws them as outlines with colored text. Exclude them with `:not(.basic)`.
 
 ## 4. Color system
 
@@ -199,7 +201,7 @@ QA details:
 - `scripts/check-contrast.ts` has a pair table in code. It resolves `var()` references, composites alpha colors over the page and prints a table. Text pairs need 4.5:1, UI pairs 3:1. A pair with a documented reason can be `exempt` (the decorative `--color-secondary` border is only printed). Do not lower a threshold. Change the color.
 - `scripts/qa.sh` starts and seeds an instance, then runs Playwright with `FORGEJO_URL` and `FORGEJO_MAJOR`. Playwright uses one worker, because the theme is a per-user server setting.
 - `playwright.config.ts`, `tests/env.ts` (URL, themes), `tests/global-setup.ts` (login, saved in `screenshots/.auth/`), `tests/global-teardown.ts` (puts the dev user back on `bw-auto`), `tests/screens.spec.ts` (the page list). Output: `screenshots/forgejo-<major>/<theme>/<page>.png`, with themes `bw-light`, `bw-dark`, `bw-auto-light`, `bw-auto-dark`. Tests fail only on an HTTP error or a missing element. A person reviews the images.
-- Fomantic hardcodes white text on colored buttons and labels. `src/overrides.css` sets `--color-primary-contrast` instead (black in dark mode).
+- Fomantic hardcodes white text on colored buttons and labels. `src/overrides.css` sets `--color-primary-contrast` on filled (not basic) ones instead (black in dark mode). `src/overrides-dark.css` does the same for basic red buttons, which upstream dark fills.
 
 Dev container details:
 
@@ -218,7 +220,7 @@ Dev container details:
 
 ```
 mise.toml  package.json  pnpm-lock.yaml  tsconfig.json
-src/        palette.ts ramps.ts tokens.ts chroma.ts (+ chroma.test.ts) overrides.css parity-allowlist.ts
+src/        palette.ts ramps.ts tokens.ts chroma.ts (+ chroma.test.ts) overrides.css overrides-light.css overrides-dark.css (the last two are optional) parity-allowlist.ts
 scripts/    build.ts swatches.ts supported.ts upstream-sync.ts check-parity.ts check-contrast.ts release.ts dev-init.sh dev.sh dev-lib.sh dev-seed.sh
             lib/ (css-vars.ts, support.ts)  fixtures/ (release-schedule.json for tests)
 dev/seed/               seed files for dev:seed
