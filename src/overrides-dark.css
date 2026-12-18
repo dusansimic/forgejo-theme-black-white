@@ -1,0 +1,21 @@
+/*
+ * Selector overrides for the dark theme only. Appended after `overrides.css` in
+ * `dist/theme-bw-dark.css`. Same rules as `overrides.css`: variables first, and each rule needs a
+ * comment that names the page and the reason.
+ */
+
+/*
+ * Basic red buttons, for example "Delete this repository" in the repository settings danger zone
+ * (`/<owner>/<repo>/settings`). Upstream `theme-forgejo-dark.css` fills `.ui.basic.red.button`
+ * with `--color-red` (`-dark-1` on hover and focus, `-dark-2` on active) and sets white text.
+ * White on the dark-mode red has a contrast of about 2.4:1. Use the primary contrast color
+ * (black). Only the single-button form is filled upstream. The `.ui.basic.red.buttons .button`
+ * form stays an outline with red text, so it is not changed here. Other basic buttons stay
+ * outlined with colored text.
+ */
+.ui.basic.red.button,
+.ui.basic.red.button:hover,
+.ui.basic.red.button:focus,
+.ui.basic.red.button:active {
+  color: var(--color-primary-contrast);
+}

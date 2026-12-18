@@ -521,7 +521,9 @@
 } /* NameVariableMagic */
 
 /*
- * Selector overrides. Append-only escape hatch.
+ * Selector overrides. Append-only escape hatch. The build appends this file to the light and the
+ * dark theme. `overrides-light.css` and `overrides-dark.css` (optional) are appended to only
+ * the matching theme, after this file.
  *
  * Variables first. Add a rule here only when a screenshot shows a wrong color
  * that no variable controls. Each rule needs a comment that names the page and
@@ -529,39 +531,34 @@
  */
 
 /*
- * Colored buttons (for example "Merge pull request" and "Close issue" on pull and issue pages).
- * Fomantic hardcodes `color: #fff` on `.ui.<color>.button`. White on the dark-mode accents has a
- * contrast of 2.3:1 to 2.7:1. Use the primary contrast color (white in light, black in dark).
+ * Filled colored buttons (for example "Merge pull request" and "Close issue" on pull and issue
+ * pages). Fomantic hardcodes `color: #fff` on `.ui.<color>.button`. White on the dark-mode accents
+ * has a contrast of 2.3:1 to 2.7:1. Use the primary contrast color (white in light, black in dark).
+ * Basic buttons are excluded: upstream draws them as outlines with colored text, for example
+ * "Delete this repository" in the repository settings danger zone.
  */
-.ui:is(.red, .orange, .yellow, .olive, .green, .teal, .blue, .violet, .purple, .pink, .brown):is(
-    .button,
-    .buttons .button
-  ),
-.ui:is(.red, .orange, .yellow, .olive, .green, .teal, .blue, .violet, .purple, .pink, .brown):is(
-    .button,
-    .buttons .button
-  ):is(:hover, :focus, :active),
-.ui:is(
-    .red,
-    .orange,
-    .yellow,
-    .olive,
-    .green,
-    .teal,
-    .blue,
-    .violet,
-    .purple,
-    .pink,
-    .brown
+.ui:is(.red, .orange, .yellow, .olive, .green, .teal, .blue, .violet, .purple, .pink, .brown):not(
+    .basic
+  ).button,
+.ui:is(.red, .orange, .yellow, .olive, .green, .teal, .blue, .violet, .purple, .pink, .brown):not(
+    .basic
+  ).button:is(:hover, :focus, :active),
+.ui:is(.red, .orange, .yellow, .olive, .green, .teal, .blue, .violet, .purple, .pink, .brown):not(
+    .basic
   ).buttons
-  .active.button {
+  .button,
+.ui:is(.red, .orange, .yellow, .olive, .green, .teal, .blue, .violet, .purple, .pink, .brown):not(
+    .basic
+  ).buttons
+  .button:is(:hover, :focus, :active) {
   color: var(--color-primary-contrast);
 }
 
 /*
- * Colored labels, for example the "Open", "Closed" and "Merged" state label on issue and pull
- * request pages. Upstream sets `color: var(--color-white)`, which has a contrast of 2.3:1 to
+ * Filled colored labels, for example the "Open", "Closed" and "Merged" state label on issue and
+ * pull request pages. Upstream sets `color: var(--color-white)`, which has a contrast of 2.3:1 to
  * 2.7:1 on the dark-mode accents. Use the primary contrast color (white in light, black in dark).
+ * Basic labels are excluded: upstream draws them as outlines with colored text.
  */
 .ui.ui.ui:is(
     .red,
@@ -575,7 +572,7 @@
     .purple,
     .pink,
     .brown
-  ).label,
+  ):not(.basic).label,
 a.ui.ui.ui:is(
     .red,
     .orange,
@@ -588,6 +585,6 @@ a.ui.ui.ui:is(
     .purple,
     .pink,
     .brown
-  ).label:hover {
+  ):not(.basic).label:hover {
   color: var(--color-primary-contrast);
 }
