@@ -94,3 +94,23 @@ run = [
   "mise run dev:up ${usage_major:-}",
   "mise watch dev:rebuild",
 ]
+
+# Screenshot QA. Needs the dev instances (podman) and Playwright Chromium.
+[tasks."qa:shots"]
+description = "Screenshots against one instance (starts and seeds it)"
+usage = 'arg "[major]" help="Forgejo major (default: newest supported)"'
+run = 'bash scripts/qa.sh shots "${usage_major:-}"'
+
+[tasks.qa]
+description = "check + screenshots against one instance"
+usage = 'arg "[major]" help="Forgejo major (default: newest supported)"'
+run = [
+  "mise run check",
+  "mise run build",
+  'mise run qa:shots ${usage_major:-}',
+]
+
+[tasks."qa:matrix"]
+description = "Screenshots for every supported major, then preview (non-blocking), one after another"
+depends = ["build"]
+run = "bash scripts/qa.sh matrix"

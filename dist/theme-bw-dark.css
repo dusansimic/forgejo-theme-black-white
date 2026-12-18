@@ -229,7 +229,7 @@
   --color-input-text: #ffffff;
   --color-input-background: #000000;
   --color-input-toggle-background: #000000;
-  --color-input-border: #2e2e2e;
+  --color-input-border: #666666;
   --color-input-border-hover: #8a8a8a;
   --color-header-wrapper: #000000;
   --color-header-wrapper-transparent: #00000000;
@@ -271,7 +271,7 @@
   --color-label-bg-alt: #303030;
   --color-accent: #6da4ff;
   --color-small-accent: #194c9f;
-  --color-highlight-fg: #194c9f;
+  --color-highlight-fg: #6da4ff;
   --color-highlight-bg: #6da4ff33;
   --color-overlay-backdrop: #000000b3;
   --color-selection-bg: #6da4ff66;
@@ -519,3 +519,75 @@
 .chroma .vm {
   color: #ffffff;
 } /* NameVariableMagic */
+
+/*
+ * Selector overrides. Append-only escape hatch.
+ *
+ * Variables first. Add a rule here only when a screenshot shows a wrong color
+ * that no variable controls. Each rule needs a comment that names the page and
+ * the reason. Do not copy upstream selector rules that already use variables.
+ */
+
+/*
+ * Colored buttons (for example "Merge pull request" and "Close issue" on pull and issue pages).
+ * Fomantic hardcodes `color: #fff` on `.ui.<color>.button`. White on the dark-mode accents has a
+ * contrast of 2.3:1 to 2.7:1. Use the primary contrast color (white in light, black in dark).
+ */
+.ui:is(.red, .orange, .yellow, .olive, .green, .teal, .blue, .violet, .purple, .pink, .brown):is(
+    .button,
+    .buttons .button
+  ),
+.ui:is(.red, .orange, .yellow, .olive, .green, .teal, .blue, .violet, .purple, .pink, .brown):is(
+    .button,
+    .buttons .button
+  ):is(:hover, :focus, :active),
+.ui:is(
+    .red,
+    .orange,
+    .yellow,
+    .olive,
+    .green,
+    .teal,
+    .blue,
+    .violet,
+    .purple,
+    .pink,
+    .brown
+  ).buttons
+  .active.button {
+  color: var(--color-primary-contrast);
+}
+
+/*
+ * Colored labels, for example the "Open", "Closed" and "Merged" state label on issue and pull
+ * request pages. Upstream sets `color: var(--color-white)`, which has a contrast of 2.3:1 to
+ * 2.7:1 on the dark-mode accents. Use the primary contrast color (white in light, black in dark).
+ */
+.ui.ui.ui:is(
+    .red,
+    .orange,
+    .yellow,
+    .olive,
+    .green,
+    .teal,
+    .blue,
+    .violet,
+    .purple,
+    .pink,
+    .brown
+  ).label,
+a.ui.ui.ui:is(
+    .red,
+    .orange,
+    .yellow,
+    .olive,
+    .green,
+    .teal,
+    .blue,
+    .violet,
+    .purple,
+    .pink,
+    .brown
+  ).label:hover {
+  color: var(--color-primary-contrast);
+}

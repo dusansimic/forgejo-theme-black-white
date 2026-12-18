@@ -106,6 +106,9 @@ export type Neutrals = {
   textLight: Oklch;
   textLight2: Oklch;
   textLight3: Oklch;
+  /** Border of form fields. At least 3:1 on the page. */
+  inputBorder: Oklch;
+  inputBorderHover: Oklch;
 };
 
 const NEUTRALS: Record<Mode, Record<keyof Neutrals, string>> = {
@@ -118,7 +121,9 @@ const NEUTRALS: Record<Mode, Record<keyof Neutrals, string>> = {
     text: "#000000",
     textLight: "#3a3a3a",
     textLight2: "#555555",
-    textLight3: "#717171",
+    textLight3: "#666666",
+    inputBorder: "#8c8c8c",
+    inputBorderHover: "#6e6e6e",
   },
   dark: {
     body: "#000000",
@@ -130,6 +135,8 @@ const NEUTRALS: Record<Mode, Record<keyof Neutrals, string>> = {
     textLight: "#cecece",
     textLight2: "#aeaeae",
     textLight3: "#8f8f8f",
+    inputBorder: "#666666",
+    inputBorderHover: "#8a8a8a",
   },
 };
 

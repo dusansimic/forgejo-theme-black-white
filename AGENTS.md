@@ -2,7 +2,7 @@
 
 Instructions for coding agents that work on this repository. `CLAUDE.md` is a symlink to this file. Edit only `AGENTS.md`.
 
-> **Status:** pre-implementation. The implementation plan is at https://report.d4s4.xyz/p/M4qNTyinOyxh (plan v2, 2026-12-18). Some paths and tasks below do not exist yet. When the real code is different from this file, update this file in the same commit.
+> **Status:** in implementation. The implementation plan is at https://report.d4s4.xyz/p/M4qNTyinOyxh (plan v2, 2026-12-18). Some paths and tasks below do not exist yet. When the real code is different from this file, update this file in the same commit.
 
 ## 1. Project
 
@@ -173,23 +173,33 @@ All tools come from **mise**. Node packages come from **pnpm**. Do not install a
 
 Planned mise tasks:
 
-| Task                       | Purpose                                                                                                |
-| -------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `fmt` / `lint`             | Prettier, Stylelint, `tsc --noEmit`                                                                    |
-| `build`                    | write `dist/*.css` from `src/` (must be deterministic)                                                 |
-| `swatches`                 | write `screenshots/swatches.html`: color chips of all tokens, light and dark                           |
-| `check`                    | lint + parity + contrast + "`dist/` is up to date"                                                     |
-| `support:update`           | refresh `support.json` and `upstream/`                                                                 |
-| `test`                     | unit tests (`node --test`)                                                                             |
-| `dev:init [--force]`       | choose 4+ free ports from 3000 and a container prefix; write `mise.local.toml` (kept unless `--force`) |
-| `dev:up [major]`           | start a Forgejo container (default: newest supported major); wait for `/api/healthz`                   |
-| `dev:down [major\|all]`    | remove the container(s); `.dev/<major>` data stays (default: all)                                      |
-| `dev:logs [major]`         | follow the container log                                                                               |
-| `dev:reset [major\|all]`   | remove container(s) and `.dev/<major>` (default: all)                                                  |
-| `dev:seed [major]`         | test data through the API (idempotent), files from `dev/seed/`                                         |
-| `dev [major]`              | `build`, `dev:up`, then `mise watch dev:rebuild` (rebuilds `dist/` when `src/**` changes)              |
-| `qa [major]` / `qa:matrix` | checks + Playwright screenshots, for one major or all supported majors (one after another)             |
-| `release -- <bump>`        | see the release runbook                                                                                |
+| Task                     | Purpose                                                                                                |
+| ------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `fmt` / `lint`           | Prettier, Stylelint, `tsc --noEmit`                                                                    |
+| `build`                  | write `dist/*.css` from `src/` (must be deterministic)                                                 |
+| `swatches`               | write `screenshots/swatches.html`: color chips of all tokens, light and dark                           |
+| `check`                  | lint + parity + contrast + "`dist/` is up to date"                                                     |
+| `support:update`         | refresh `support.json` and `upstream/`                                                                 |
+| `test`                   | unit tests (`node --test`)                                                                             |
+| `dev:init [--force]`     | choose 4+ free ports from 3000 and a container prefix; write `mise.local.toml` (kept unless `--force`) |
+| `dev:up [major]`         | start a Forgejo container (default: newest supported major); wait for `/api/healthz`                   |
+| `dev:down [major\|all]`  | remove the container(s); `.dev/<major>` data stays (default: all)                                      |
+| `dev:logs [major]`       | follow the container log                                                                               |
+| `dev:reset [major\|all]` | remove container(s) and `.dev/<major>` (default: all)                                                  |
+| `dev:seed [major]`       | test data through the API (idempotent), files from `dev/seed/`                                         |
+| `dev [major]`            | `build`, `dev:up`, then `mise watch dev:rebuild` (rebuilds `dist/` when `src/**` changes)              |
+| `check:contrast`         | contrast table for light and dark mode; exit 1 on a failure                                            |
+| `qa [major]`             | `check`, `build`, then screenshots against one instance (starts and seeds it)                          |
+| `qa:shots [major]`       | screenshots only (no `check`)                                                                          |
+| `qa:matrix`              | every supported major, then preview majors, one after another. A preview failure prints WARN only      |
+| `release -- <bump>`      | see the release runbook                                                                                |
+
+QA details:
+
+- `scripts/check-contrast.ts` has a pair table in code. It resolves `var()` references, composites alpha colors over the page and prints a table. Text pairs need 4.5:1, UI pairs 3:1. A pair with a documented reason can be `exempt` (the decorative `--color-secondary` border is only printed). Do not lower a threshold. Change the color.
+- `scripts/qa.sh` starts and seeds an instance, then runs Playwright with `FORGEJO_URL` and `FORGEJO_MAJOR`. Playwright uses one worker, because the theme is a per-user server setting.
+- `playwright.config.ts`, `tests/env.ts` (URL, themes), `tests/global-setup.ts` (login, saved in `screenshots/.auth/`), `tests/global-teardown.ts` (puts the dev user back on `bw-auto`), `tests/screens.spec.ts` (the page list). Output: `screenshots/forgejo-<major>/<theme>/<page>.png`, with themes `bw-light`, `bw-dark`, `bw-auto-light`, `bw-auto-dark`. Tests fail only on an HTTP error or a missing element. A person reviews the images.
+- Fomantic hardcodes white text on colored buttons and labels. `src/overrides.css` sets `--color-primary-contrast` instead (black in dark mode).
 
 Dev container details:
 
