@@ -1,0 +1,6 @@
+upstream/
+pnpm-lock.yaml
+screenshots/
+test-results/
+playwright-report/
+node_modules/

@@ -1,0 +1,9 @@
+{
+  "extends": ["stylelint-config-standard"],
+  "ignoreFiles": ["upstream/**", "node_modules/**"],
+  "rules": {
+    "color-hex-length": "long",
+    "custom-property-pattern": null,
+    "import-notation": "string"
+  }
+}
