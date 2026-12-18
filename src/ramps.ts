@@ -1,4 +1,4 @@
-import { clampChroma, formatHex, interpolate, oklch, parse } from "culori";
+import { clampChroma, formatHex, interpolate, oklch, parse, wcagContrast } from "culori";
 import type { Color, Oklch } from "culori";
 import type { Mode } from "./palette.ts";
 
@@ -189,4 +189,32 @@ function grayScale(prefix: string, lightness: Record<number, number>): Record<st
 /** `--zinc-*` and `--steel-*` as chroma-0 grays with the lightness of the upstream values. */
 export function grayScales(): Record<string, string> {
   return { ...grayScale("steel", STEEL_L), ...grayScale("zinc", ZINC_L) };
+}
+
+/** `fg` composited over `bg` (both hex, `fg` may have alpha). Opaque hex result. */
+export function composite(fg: ColorInput, bg: ColorInput): string {
+  const f = toColor(fg) as { alpha?: number };
+  return mix(fg, bg, (f.alpha ?? 1) * 100);
+}
+
+/**
+ * Move `fg` in OKLCH lightness (toward black when `darker`, else toward white)
+ * until the contrast on `bg` is at least `min`. `bg` may have alpha: it is composited
+ * over `page` first. Returns `fg` unchanged when it already passes.
+ */
+export function ensureContrast(
+  fg: ColorInput,
+  bg: ColorInput,
+  min: number,
+  darker: boolean,
+  page: ColorInput,
+): string {
+  const solid = composite(bg, page);
+  const start = toOklch(fg);
+  for (let i = 0; i <= 200; i++) {
+    const l = start.l + (darker ? -1 : 1) * i * 0.005;
+    const hex = toHex({ ...start, l: Math.max(0, Math.min(1, l)) });
+    if (wcagContrast(hex, solid) >= min) return hex;
+  }
+  throw new Error(`Cannot reach ${min}:1 for ${String(fg)} on ${String(bg)}`);
 }

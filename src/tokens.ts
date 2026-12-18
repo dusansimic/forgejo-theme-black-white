@@ -3,6 +3,7 @@ import { ACCENT_NAMES, PRIMARY, accents, hueOf, neutrals } from "./palette.ts";
 import type { AccentName, Mode } from "./palette.ts";
 import {
   alphaVariants,
+  ensureContrast,
   grayScales,
   mix,
   primaryRamp,
@@ -56,6 +57,8 @@ export function tokens(mode: Mode): Tokens {
     textLight: toHex(n.textLight),
     textLight2: toHex(n.textLight2),
     textLight3: toHex(n.textLight3),
+    inputBorder: toHex(n.inputBorder),
+    inputBorderHover: toHex(n.inputBorderHover),
   };
   const A = {} as Record<AccentName, string>;
   const ANSI = {} as Record<AccentName, string>;
@@ -214,7 +217,14 @@ export function tokens(mode: Mode): Tokens {
   for (const [name, accent] of status) {
     t[`--color-${name}-border`] = into(A[accent], share(MIX.statusBorder));
     t[`--color-${name}-bg`] = into(A[accent], share(MIX.statusBg));
-    t[`--color-${name}-text`] = A[accent];
+    // Text on the tinted box: darker (light) or lighter (dark) than the accent when needed.
+    t[`--color-${name}-text`] = ensureContrast(
+      A[accent],
+      t[`--color-${name}-bg`],
+      4.5,
+      !isDark,
+      N.body,
+    );
   }
   t["--color-error-bg-active"] = into(A.red, share(MIX.statusActive));
   t["--color-error-bg-hover"] = into(A.red, share(MIX.statusHover));
@@ -226,9 +236,11 @@ export function tokens(mode: Mode): Tokens {
     ["orange", "orange"],
   ];
   for (const [name, accent] of badges) {
-    t[`--color-${name}-badge`] = A[accent];
+    const hoverBg = withAlpha(A[accent], 0x44);
+    // Badge text must pass on the strongest (hover) background.
+    t[`--color-${name}-badge`] = ensureContrast(A[accent], hoverBg, 4.5, !isDark, N.body);
     t[`--color-${name}-badge-bg`] = withAlpha(A[accent], 0x22);
-    t[`--color-${name}-badge-hover-bg`] = withAlpha(A[accent], 0x44);
+    t[`--color-${name}-badge-hover-bg`] = hoverBg;
   }
 
   // --- oklch inputs (Forgejo builds --color-thin-* from these in base.css)
@@ -271,8 +283,9 @@ export function tokens(mode: Mode): Tokens {
   t["--color-input-text"] = N.text;
   t["--color-input-background"] = N.body;
   t["--color-input-toggle-background"] = N.body;
-  t["--color-input-border"] = N.border;
-  t["--color-input-border-hover"] = secondary["dark-4"];
+  // Input borders are the only cue of a field: 3:1 on the page (WCAG 1.4.11).
+  t["--color-input-border"] = N.inputBorder;
+  t["--color-input-border-hover"] = N.inputBorderHover;
   t["--color-header-wrapper"] = N.body;
   t["--color-header-wrapper-transparent"] = withAlpha(N.body, 0);
   t["--color-light"] = pick("#ffffffcc", "#00000028");
@@ -318,8 +331,15 @@ export function tokens(mode: Mode): Tokens {
   t["--color-label-bg-alt"] = t["--color-label-hover-bg"];
   t["--color-accent"] = primary;
   t["--color-small-accent"] = ramp["light-5"];
-  t["--color-highlight-fg"] = ramp["light-4"];
   t["--color-highlight-bg"] = pick(ramp["light-6"], t["--color-primary-alpha-20"]);
+  // Upstream uses a tint lighter than the background (light) or darker (dark). Use primary text.
+  t["--color-highlight-fg"] = ensureContrast(
+    primary,
+    t["--color-highlight-bg"],
+    4.5,
+    !isDark,
+    N.body,
+  );
   t["--color-overlay-backdrop"] = "#000000b3";
   t["--color-selection-bg"] = t["--color-primary-alpha-40"];
   t["--color-selection-fg"] = N.text;

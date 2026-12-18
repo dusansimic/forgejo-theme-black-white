@@ -118,7 +118,7 @@
   --color-purple: #be00f4;
   --color-pink: #e10086;
   --color-brown: #9a6947;
-  --color-grey: #717171;
+  --color-grey: #666666;
   --color-black: #0a0a0a;
   --color-red-light: #ff343d;
   --color-orange-light: #d16a23;
@@ -129,7 +129,7 @@
   --color-purple-light: #cd45ff;
   --color-pink-light: #f72e98;
   --color-brown-light: #ad7b58;
-  --color-grey-light: #838383;
+  --color-grey-light: #777777;
   --color-black-light: #171717;
   --color-red-dark-1: #d00021;
   --color-orange-dark-1: #a74c00;
@@ -184,26 +184,26 @@
   --color-error-bg: #fde6e9;
   --color-error-bg-active: #fac7cf;
   --color-error-bg-hover: #fcd6dc;
-  --color-error-text: #ea0027;
+  --color-error-text: #d50023;
   --color-success-border: #a6d5bb;
   --color-success-bg: #e6f3ec;
-  --color-success-text: #00873c;
+  --color-success-text: #007d37;
   --color-warning-border: #d8cda6;
   --color-warning-bg: #f4f1e6;
-  --color-warning-text: #8f7000;
+  --color-warning-text: #886a00;
   --color-info-border: #a6d2da;
   --color-info-bg: #e6f2f4;
-  --color-info-text: #007f95;
-  --color-red-badge: #ea0027;
+  --color-info-text: #00778c;
+  --color-red-badge: #af001a;
   --color-red-badge-bg: #ea002722;
   --color-red-badge-hover-bg: #ea002744;
-  --color-green-badge: #00873c;
+  --color-green-badge: #006c2f;
   --color-green-badge-bg: #00873c22;
   --color-green-badge-hover-bg: #00873c44;
-  --color-yellow-badge: #8f7000;
+  --color-yellow-badge: #755b00;
   --color-yellow-badge-bg: #8f700022;
   --color-yellow-badge-hover-bg: #8f700044;
-  --color-orange-badge: #bd5700;
+  --color-orange-badge: #984500;
   --color-orange-badge-bg: #bd570022;
   --color-orange-badge-hover-bg: #bd570044;
   --thin-lightness: 0.58;
@@ -223,14 +223,14 @@
   --color-text-light: #3a3a3a;
   --color-text-light-1: #3a3a3a;
   --color-text-light-2: #555555;
-  --color-text-light-3: #717171;
+  --color-text-light-3: #666666;
   --color-footer: #ffffff;
   --color-timeline: #dedede;
   --color-input-text: #000000;
   --color-input-background: #ffffff;
   --color-input-toggle-background: #ffffff;
-  --color-input-border: #dedede;
-  --color-input-border-hover: #8b8b8b;
+  --color-input-border: #8c8c8c;
+  --color-input-border-hover: #6e6e6e;
   --color-header-wrapper: #ffffff;
   --color-header-wrapper-transparent: #ffffff00;
   --color-light: #ffffffcc;
@@ -251,10 +251,10 @@
   --color-secondary-bg: #f5f5f5;
   --color-text-focus: #ffffff;
   --color-expand-button: #e8e8e8;
-  --color-placeholder-text: #717171;
+  --color-placeholder-text: #666666;
   --color-editor-line-highlight: #f5f5f5;
   --color-project-board-bg: #f5f5f5;
-  --color-project-board-dark-label: #717171;
+  --color-project-board-dark-label: #666666;
   --color-caret: #000000;
   --color-reaction-bg: #0000000a;
   --color-reaction-active-bg: #006bfc33;
@@ -271,15 +271,15 @@
   --color-label-bg-alt: #dbdbdb;
   --color-accent: #006bfc;
   --color-small-accent: #d5e5ff;
-  --color-highlight-fg: #b3d0ff;
+  --color-highlight-fg: #0067f3;
   --color-highlight-bg: #f0f6ff;
   --color-overlay-backdrop: #000000b3;
   --color-selection-bg: #006bfc66;
   --color-selection-fg: #000000;
   --checkerboard-color-1: #ffffff;
   --checkerboard-color-2: #e5e5e5;
-  --color-indicator-offline: #717171;
-  --color-indicator-offline-20: #71717133;
+  --color-indicator-offline: #666666;
+  --color-indicator-offline-20: #66666633;
   --color-indicator-idle: #00873c;
   --color-indicator-idle-20: #00873c33;
   --color-indicator-active: #006bfc;
@@ -310,19 +310,19 @@
   color: #007a8f;
 } /* NameBuiltinPseudo */
 .chroma .c {
-  color: #6e6e6e;
+  color: #666666;
   font-style: italic;
 } /* Comment */
 .chroma .c1 {
-  color: #6e6e6e;
+  color: #666666;
   font-style: italic;
 } /* CommentSingle */
 .chroma .ch {
-  color: #6e6e6e;
+  color: #666666;
   font-style: italic;
 } /* CommentHashbang */
 .chroma .cm {
-  color: #6e6e6e;
+  color: #666666;
   font-style: italic;
 } /* CommentMultiline */
 .chroma .cp {
@@ -332,7 +332,7 @@
   color: #d70080;
 } /* CommentPreprocFile */
 .chroma .cs {
-  color: #6e6e6e;
+  color: #666666;
   font-style: italic;
 } /* CommentSpecial */
 .chroma .dl {
@@ -360,7 +360,7 @@
   color: #3a3a3a;
 } /* GenericOutput */
 .chroma .gp {
-  color: #6e6e6e;
+  color: #666666;
 } /* GenericPrompt */
 .chroma .gr {
   color: #e00025;
@@ -487,7 +487,7 @@
   color: #008039;
 } /* LiteralStringChar */
 .chroma .sd {
-  color: #6e6e6e;
+  color: #666666;
 } /* LiteralStringDoc */
 .chroma .se {
   color: #007d6e;
@@ -519,3 +519,75 @@
 .chroma .vm {
   color: #000000;
 } /* NameVariableMagic */
+
+/*
+ * Selector overrides. Append-only escape hatch.
+ *
+ * Variables first. Add a rule here only when a screenshot shows a wrong color
+ * that no variable controls. Each rule needs a comment that names the page and
+ * the reason. Do not copy upstream selector rules that already use variables.
+ */
+
+/*
+ * Colored buttons (for example "Merge pull request" and "Close issue" on pull and issue pages).
+ * Fomantic hardcodes `color: #fff` on `.ui.<color>.button`. White on the dark-mode accents has a
+ * contrast of 2.3:1 to 2.7:1. Use the primary contrast color (white in light, black in dark).
+ */
+.ui:is(.red, .orange, .yellow, .olive, .green, .teal, .blue, .violet, .purple, .pink, .brown):is(
+    .button,
+    .buttons .button
+  ),
+.ui:is(.red, .orange, .yellow, .olive, .green, .teal, .blue, .violet, .purple, .pink, .brown):is(
+    .button,
+    .buttons .button
+  ):is(:hover, :focus, :active),
+.ui:is(
+    .red,
+    .orange,
+    .yellow,
+    .olive,
+    .green,
+    .teal,
+    .blue,
+    .violet,
+    .purple,
+    .pink,
+    .brown
+  ).buttons
+  .active.button {
+  color: var(--color-primary-contrast);
+}
+
+/*
+ * Colored labels, for example the "Open", "Closed" and "Merged" state label on issue and pull
+ * request pages. Upstream sets `color: var(--color-white)`, which has a contrast of 2.3:1 to
+ * 2.7:1 on the dark-mode accents. Use the primary contrast color (white in light, black in dark).
+ */
+.ui.ui.ui:is(
+    .red,
+    .orange,
+    .yellow,
+    .olive,
+    .green,
+    .teal,
+    .blue,
+    .violet,
+    .purple,
+    .pink,
+    .brown
+  ).label,
+a.ui.ui.ui:is(
+    .red,
+    .orange,
+    .yellow,
+    .olive,
+    .green,
+    .teal,
+    .blue,
+    .violet,
+    .purple,
+    .pink,
+    .brown
+  ).label:hover {
+  color: var(--color-primary-contrast);
+}
