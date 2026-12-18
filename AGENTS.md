@@ -1,0 +1,220 @@
+# AGENTS.md
+
+Instructions for coding agents that work on this repository. `CLAUDE.md` is a symlink to this file. Edit only `AGENTS.md`.
+
+> **Status:** pre-implementation. The implementation plan is at https://report.d4s4.xyz/p/M4qNTyinOyxh (plan v2, 2026-12-18). Some paths and tasks below do not exist yet. When the real code is different from this file, update this file in the same commit.
+
+## 1. Project
+
+A custom color theme for [Forgejo](https://codeberg.org/forgejo/forgejo).
+
+- **Light mode:** pure white background (`#ffffff`), black text.
+- **Dark mode:** pure black background (`#000000`), white text.
+- **Neutrals** are true grays (OKLCH chroma 0).
+- **Accents** are vibrant colors with fixed meanings (see section 4).
+- **Scope:** colors only. Do not change fonts, spacing, layout, icons or templates.
+
+| Item         | Value                                                                         |
+| ------------ | ----------------------------------------------------------------------------- |
+| Theme ID     | `bw`                                                                          |
+| Theme names  | `bw-light`, `bw-dark`, `bw-auto`                                              |
+| Display name | "Black & White"                                                               |
+| Output files | `dist/theme-bw-light.css`, `dist/theme-bw-dark.css`, `dist/theme-bw-auto.css` |
+| License      | MIT                                                                           |
+
+## 2. How Forgejo themes work
+
+There is no official Forgejo documentation for themes. These facts come from the Forgejo source code (checked on v15.0.14, v17.0.4, the `v18.0/forgejo` branch and `main`).
+
+- **Loading:** Forgejo loads `index.css`, then `/assets/css/theme-<name>.css`. Files in `$FORGEJO_CUSTOM/public/assets/css/` are served before the built-in assets (`templates/base/head_style.tmpl`, `modules/public`).
+- **File names:** a custom file with a built-in name replaces the built-in file. **Never name a file `theme-forgejo-*` or `theme-gitea-*`.**
+- **Registration:** `[ui] THEMES` in `app.ini` **replaces** the default list. A theme that is not in the list cannot be selected. `DEFAULT_THEME` sets the default. Changes to `app.ini` need a restart. Changes to CSS files do not.
+- **No metadata header.** Forgejo ignores Gitea's `gitea-theme-meta-info`. The display name comes from the locale key `themes.names.<name>`. If the key does not exist, the raw ID shows.
+- **Locale file:** `$FORGEJO_CUSTOM/options/locale_next/locale_en-US.json`.
+  - **Forgejo ≥ 18:** Forgejo merges the custom file with the built-in file (`ReadAllLayerFiles`).
+  - **Forgejo 15 and 17:** the custom file **replaces** the built-in English file (`ReadFile` returns only the top layer), so all new-style UI strings disappear. **Do not install the locale file on 15 or 17.**
+  - Never use the old `options/locale/*.ini` files. They replace the whole built-in file.
+- **Auto theme:** plain CSS `@import` with `prefers-color-scheme`. The server does nothing.
+- **JavaScript** reads `--is-dark-theme` (CodeMirror, Mermaid, captcha) once per page load. Chart.js reads `--color-text`, `--color-secondary-alpha-60`, `--color-primary-alpha-60`, `--color-green` and `--color-red` with `getComputedStyle` and `tinycolor` (`web_src/js/utils/color.ts`). **These values must be literal hex.** For this reason the build writes hex for all variables, and `color-mix()` or `oklch()` values are not used in variables.
+- **Inverted names in dark mode:** in upstream `theme-forgejo-dark.css`, `--color-primary-dark-N` is _lighter_ and `--color-primary-light-N` is _darker_. Use the same direction.
+- **Built-in theme files are self-contained.** The Forgejo build inlines their `@import`s (chroma, CodeMirror 5, markup rules). A relative `@import "./theme-forgejo-dark.css"` from the custom directory works.
+- **Variables used only in Vue components:** for example, `ActivityHeatmap.vue` uses `--color-primary-light-2/4` and `--color-primary-dark-2/4`, and `ActionJobStep.vue` uses `--color-console-*`. A search of `web_src/css` does not find them.
+
+## 3. Theme architecture
+
+Each mode imports the upstream theme as a base, then overrides **all** color variables:
+
+```css
+/* dist/theme-bw-light.css */
+@import "./theme-forgejo-light.css";
+:root {
+  --is-dark-theme: false;
+  color-scheme: light; /* all variables, hex */
+}
+
+/* dist/theme-bw-dark.css */
+@import "./theme-forgejo-dark.css";
+:root {
+  --is-dark-theme: true;
+  color-scheme: dark; /* all variables, hex */
+}
+
+/* dist/theme-bw-auto.css: exclusive pattern, light rules cannot leak into dark mode */
+@import "./theme-bw-light.css" (prefers-color-scheme: light);
+@import "./theme-bw-dark.css" (prefers-color-scheme: dark);
+```
+
+Why import upstream: new upstream variables and rules still get a working value, and the chroma, markup and emoji rules come with it.
+
+Rules:
+
+- Every `@import` must come before all other rules. Browsers ignore an `@import` that comes after a rule.
+- Use relative import paths only. An absolute `/assets/...` path breaks when `ROOT_URL` has a sub-path or `STATIC_URL_PREFIX` is set.
+- Do not load external URLs or fonts.
+- Also remap the upstream gray scales (`--zinc-*` in light mode, `--steel-*` in dark mode) to neutral grays. Some upstream rules use these scales directly.
+- Use variables first. Add a selector rule in `src/overrides.css` only when a screenshot shows a wrong color that no variable controls. Each rule needs a comment that gives the page and the reason. Do not copy upstream selector rules that already use variables.
+
+## 4. Color system
+
+- **Single source of truth:** `src/palette.ts` (OKLCH). `src/ramps.ts` calculates the derived values, and `src/tokens.ts` maps them to Forgejo variables.
+- **Accent lightness:**
+  - Light mode: the highest OKLCH lightness that gives at least 4.6:1 contrast on white.
+  - Dark mode: L = 0.72 with the maximum chroma in the sRGB gamut.
+- **Primary:** electric blue, `#006bfd` (light) and `#6da4ff` (dark). It is one token, so it is easy to change.
+
+Accent meanings:
+
+| Accent             | Meaning                                                       |
+| ------------------ | ------------------------------------------------------------- |
+| primary (blue)     | links, primary buttons, focus, active tab, selection, heatmap |
+| green              | success, open, CI pass, additions                             |
+| red                | danger, closed, CI fail, deletions                            |
+| violet / purple    | merged, "important" alert                                     |
+| yellow / orange    | warning, pending, moved lines                                 |
+| cyan / teal        | info, "note" alert                                            |
+| pink, olive, brown | label presets                                                 |
+
+Derived values:
+
+| Value             | Rule                                                              |
+| ----------------- | ----------------------------------------------------------------- |
+| Primary ramp      | OKLCH L in steps of ±0.05; invert the direction in dark mode      |
+| Alpha variants    | upstream alpha bytes `19 33 4b 66 80 99 b3 cc e1`                 |
+| Badge backgrounds | alpha `22` and `44`                                               |
+| Status boxes      | the accent mixed into the page background (10 % light, 18 % dark) |
+| Diff rows         | 12 % (light) and 20 % (dark); word highlight 28 % and 40 %        |
+| Console           | black background in both modes                                    |
+
+The full rules are in the plan, section 3.
+
+**Contrast:** text pairs need at least 4.5:1. UI borders that are the only cue need at least 3:1. `scripts/check-contrast.ts` enforces this. Do not lower a threshold to make the check pass. Change the color.
+
+## 5. Versioning and Forgejo support
+
+### Tags
+
+- Plain theme semver: `v1.3.0`. **Do not put a Forgejo version in the tag.**
+- Do not use `v1.3.0-17.0.4`. In semver, `-` starts a pre-release, so `v1.3.0-17.0.4` sorts before `v1.3.0`.
+- Forgejo patch releases do not change theme variables, so the patch number has no use.
+- Each release states the Forgejo versions it was tested with, in three places: `CHANGELOG.md`, the header comment in each `dist/` file, and the README compatibility table.
+
+### Semver rules
+
+| Bump  | When                                                                                                                                              |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MAJOR | A change that breaks an existing install: theme ID or file names, install layout, a required `app.ini` change                                     |
+| MINOR | The supported Forgejo set changes (a major is added or removed at EOL), a new variant, a visible design change (for example, a new primary color) |
+| PATCH | Contrast fixes, a missed variable, a page-specific override, with no intended design change                                                       |
+
+Removing an EOL Forgejo major is **MINOR**. The README states that support follows the Forgejo lifecycle.
+
+### Supported Forgejo versions
+
+- **Supported:** every Forgejo major where `release ≤ today < eol` in https://codeberg.org/forgejo/docs/raw/branch/next/release-schedule.json. This gives the active LTS versions, the latest stable version, and the previous stable version during its overlap of about 2 weeks.
+- **Preview:** the next major after its branch cut and before its release. Test it, but a failure does not block a release.
+- `scripts/supported.ts` (task `support:update`) writes `support.json`, with the supported majors and the latest stable patch tag of each.
+- `upstream/<tag>/` holds the upstream `theme-forgejo-{light,dark}.css` and `base.css` for each tag in `support.json`. These files are committed and are the reference for the parity check.
+- **One `dist/` build for all supported majors.** The token map defines the **union** of the variables of all supported tags. Unused variables do nothing.
+- Make per-major builds (`dist/forgejo-<major>/`) **only** if a variable changes its meaning between two supported majors. Then release assets are named `forgejo-theme-bw-vX.Y.Z-forgejo<major>.tar.gz`. The tag format does not change.
+
+Status on 2026-12-18:
+
+- Supported: **15 LTS** (EOL 2027-07-15) and **17** (EOL 2027-01-28).
+- Preview: **18**, released 2027-01-14.
+- Differences between 15 and 17: 11 variables exist only in 15 (`--color-primary-dark-5..7`, `--color-blue-light`, `--color-blue-dark-1/2`, `--color-violet-light`, `--color-thin-{green,orange,purple,red}`). 6 variables exist only in 17 (`--hue-*`).
+
+### When a new Forgejo major is released (or a major reaches EOL)
+
+1. Run `mise run support:update`.
+2. Run `mise run check`. The parity check lists new or removed variables for each tag.
+3. Update `src/tokens.ts`. Remove variables that no supported tag uses any more.
+4. Run `mise run qa:matrix` and review the screenshots.
+5. Release a MINOR version, even if `dist/` did not change. The release notes are the compatibility record.
+
+### Release runbook
+
+1. Run `mise run support:update`, then `mise run qa:matrix`. Every supported major must pass.
+2. Run `mise run release -- <major|minor|patch>`. This:
+   - bumps the version in `package.json`
+   - moves `## [Unreleased]` in `CHANGELOG.md` to the new version and adds a "Tested with Forgejo: …" line
+   - rebuilds `dist/`
+   - updates the README compatibility table
+   - commits `chore(release): vX.Y.Z` and creates the annotated tag `vX.Y.Z`
+   - creates `forgejo-theme-bw-vX.Y.Z.tar.gz` (CSS, locale file in `forgejo-18+/`, install notes)
+3. **Do not push, publish a release or delete tags without approval from Dušan.**
+
+## 6. Tooling
+
+All tools come from **mise**. Node packages come from **pnpm**. Do not install anything globally.
+
+- Node 26 LTS, pnpm 12, TypeScript (Node runs `.ts` files directly with type stripping; `tsc` only checks types).
+- `culori` for color calculations; Prettier; Stylelint (`stylelint-config-standard`); Playwright.
+- The per-worktree values (ports, container names) are in `mise.local.toml`, which is gitignored and written by `mise run dev:init`.
+
+Planned mise tasks:
+
+| Task                                                     | Purpose                                                                                     |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `fmt` / `lint`                                           | Prettier, Stylelint, `tsc --noEmit`                                                         |
+| `build`                                                  | write `dist/*.css` from `src/` (must be deterministic)                                      |
+| `check`                                                  | lint + parity + contrast + "`dist/` is up to date"                                          |
+| `support:update`                                         | refresh `support.json` and `upstream/`                                                      |
+| `dev:init`                                               | choose free ports (base port + 1 per major) and a container prefix for this worktree        |
+| `dev:up [major]` / `dev:down` / `dev:logs` / `dev:reset` | local Forgejo instance (`codeberg.org/forgejo/forgejo:<major>-rootless`, podman by default) |
+| `dev:seed`                                               | test data through the API (idempotent)                                                      |
+| `dev`                                                    | build, start the instance, rebuild on changes                                               |
+| `qa [major]` / `qa:matrix`                               | checks + Playwright screenshots, for one major or all supported majors (one after another)  |
+| `release -- <bump>`                                      | see the release runbook                                                                     |
+
+Dev container details:
+
+- `dist/` is mounted read-only at `/var/lib/gitea/custom/public/assets/css`.
+- `locale_next/` is mounted at `/var/lib/gitea/custom/options/locale_next`, **only for major ≥ 18**.
+- Environment: `FORGEJO__security__INSTALL_LOCK=true`, `FORGEJO__database__DB_TYPE=sqlite3`, `FORGEJO__server__STATIC_CACHE_TIME=1s`, and `FORGEJO__ui__THEMES=bw-auto,bw-light,bw-dark,forgejo-auto,forgejo-light,forgejo-dark`.
+- Bind ports to `127.0.0.1` only.
+- The container paths for users of the root image are `/data/gitea/...`. Those of the rootless image are `/var/lib/gitea/custom/...`.
+
+## 7. Repository layout (planned)
+
+```
+mise.toml  package.json  pnpm-lock.yaml  tsconfig.json
+src/        palette.ts ramps.ts tokens.ts chroma.ts overrides.css
+scripts/    build.ts supported.ts upstream-sync.ts check-parity.ts check-contrast.ts release.ts dev-init.sh dev-seed.sh
+support.json            generated, committed
+upstream/<tag>/         upstream reference CSS, committed
+dist/                   generated, committed (never edit by hand)
+locale_next/            display names (Forgejo ≥ 18 only)
+tests/                  Playwright screenshot specs
+AGENTS.md  CLAUDE.md -> AGENTS.md  README.md  CHANGELOG.md  LICENSE
+```
+
+## 8. Rules for agents
+
+- Never edit `dist/` by hand. Change `src/` and run `mise run build`.
+- Run `mise run check` before each commit. It must pass.
+- Commit messages: Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, …). Do not add a "Co-authored-by" or "authored by" footer.
+- Add user-visible changes to `## [Unreleased]` in `CHANGELOG.md`.
+- Do not push, tag or publish without approval from Dušan.
+- Write documentation in simple, clear English (ASD-STE100 style). This rule does not apply to UI text.
+- If you are not sure about a design decision (a color, the scope, the support policy), ask. Do not guess.
+- Keep this file correct. When a task name, path or convention changes, update `AGENTS.md` in the same commit.
