@@ -156,13 +156,13 @@ Status on 2026-12-18:
 ### Release runbook
 
 1. Run `mise run support:update`, then `mise run qa:matrix`. Every supported major must pass.
-2. Run `mise run release -- <major|minor|patch>`. This:
+2. Run `mise run release -- <major|minor|patch> [--dry-run]`. It needs a clean tree, a `support.json` generated today, and a passing `mise run check`. It does not run `qa:matrix` (step 1). `--dry-run` does everything in a temporary copy and prints the CHANGELOG section, README table, tarball listing and git commands. The real run:
    - bumps the version in `package.json`
    - moves `## [Unreleased]` in `CHANGELOG.md` to the new version and adds a "Tested with Forgejo: …" line
    - rebuilds `dist/`
    - updates the README compatibility table
    - commits `chore(release): vX.Y.Z` and creates the annotated tag `vX.Y.Z`
-   - creates `forgejo-theme-bw-vX.Y.Z.tar.gz` (CSS, locale file in `forgejo-18+/`, install notes)
+   - creates `release/forgejo-theme-bw-vX.Y.Z.tar.gz` (`css/`, locale file in `forgejo-18+/`, `INSTALL.md` from `scripts/templates/INSTALL.md`, `LICENSE`; deterministic `tar` + `gzip -n`; `release/` is gitignored)
 3. **Do not push, publish a release or delete tags without approval from Dušan.**
 
 ## 6. Tooling
@@ -194,7 +194,7 @@ Planned mise tasks:
 | `qa [major]`             | `check`, `build`, then screenshots against one instance (starts and seeds it)                          |
 | `qa:shots [major]`       | screenshots only (no `check`)                                                                          |
 | `qa:matrix`              | every supported major, then preview majors, one after another. A preview failure prints WARN only      |
-| `release -- <bump>`      | see the release runbook                                                                                |
+| `release -- <bump>`      | see the release runbook (`scripts/release.ts`, helpers and tests in `scripts/lib/release*.ts`)         |
 
 QA details:
 
@@ -228,6 +228,9 @@ support.json            generated, committed
 upstream/<tag>/         upstream reference CSS, committed
 dist/                   generated, committed (never edit by hand)
 locale_next/            display names (Forgejo ≥ 18 only)
+docs/screenshots/       README preview images (top 1280x900 of the forgejo-17 QA screenshots)
+release/                release tarballs (generated, gitignored)
+scripts/templates/      INSTALL.md template for the tarball
 tests/                  Playwright screenshot specs
 AGENTS.md  CLAUDE.md -> AGENTS.md  README.md  CHANGELOG.md  LICENSE
 ```
