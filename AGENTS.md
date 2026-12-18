@@ -177,6 +177,7 @@ Planned mise tasks:
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | `fmt` / `lint`                                           | Prettier, Stylelint, `tsc --noEmit`                                                         |
 | `build`                                                  | write `dist/*.css` from `src/` (must be deterministic)                                      |
+| `swatches`                                               | write `screenshots/swatches.html`: color chips of all tokens, light and dark                |
 | `check`                                                  | lint + parity + contrast + "`dist/` is up to date"                                          |
 | `support:update`                                         | refresh `support.json` and `upstream/`                                                      |
 | `test`                                                   | unit tests (`node --test`)                                                                  |
@@ -200,7 +201,7 @@ Dev container details:
 ```
 mise.toml  package.json  pnpm-lock.yaml  tsconfig.json
 src/        palette.ts ramps.ts tokens.ts chroma.ts overrides.css parity-allowlist.ts
-scripts/    build.ts supported.ts upstream-sync.ts check-parity.ts check-contrast.ts release.ts dev-init.sh dev-seed.sh
+scripts/    build.ts swatches.ts supported.ts upstream-sync.ts check-parity.ts check-contrast.ts release.ts dev-init.sh dev-seed.sh
             lib/ (css-vars.ts, support.ts)  fixtures/ (release-schedule.json for tests)
 support.json            generated, committed
 upstream/<tag>/         upstream reference CSS, committed
