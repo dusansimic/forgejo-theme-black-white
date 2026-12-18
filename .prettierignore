@@ -4,3 +4,4 @@ screenshots/
 test-results/
 playwright-report/
 node_modules/
+dev/seed/
