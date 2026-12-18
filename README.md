@@ -112,4 +112,4 @@ See [AGENTS.md](AGENTS.md) for all details.
 
 ## License
 
-The theme is under the [MIT license](LICENSE). The files in `upstream/` are references from Forgejo and are under GPL-3.0-or-later.
+The theme is under the [BSD 2-Clause license](LICENSE). The files in `upstream/` are references from Forgejo and are under GPL-3.0-or-later.

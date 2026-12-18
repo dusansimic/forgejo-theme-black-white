@@ -6,7 +6,7 @@ the theme output.
 
 - Source: https://codeberg.org/forgejo/forgejo
 - License: GPL-3.0-or-later (the license of Forgejo). The theme in this
-  repository is MIT. These files keep their original license.
+  repository is BSD-2-Clause. These files keep their original license.
 - Each directory is named after a Forgejo tag. `preview-<major>` holds files from
   the release branch of a major that is not released yet.
 - Files per directory: `theme-forgejo-light.css`, `theme-forgejo-dark.css`, `base.css`,

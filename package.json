@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "license": "MIT",
+  "license": "BSD-2-Clause",
   "packageManager": "pnpm@12.29.0",
   "devDependencies": {
     "@playwright/test": "1.66.0",

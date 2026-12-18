@@ -20,7 +20,7 @@ A custom color theme for [Forgejo](https://codeberg.org/forgejo/forgejo).
 | Theme names  | `bw-light`, `bw-dark`, `bw-auto`                                              |
 | Display name | "Black & White"                                                               |
 | Output files | `dist/theme-bw-light.css`, `dist/theme-bw-dark.css`, `dist/theme-bw-auto.css` |
-| License      | MIT                                                                           |
+| License      | BSD-2-Clause                                                                  |
 
 ## 2. How Forgejo themes work
 
