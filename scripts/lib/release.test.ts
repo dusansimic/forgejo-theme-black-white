@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bumpVersion, updateChangelog, updateReadmeTable } from "./release.ts";
+import { bumpVersion, extractReleaseNotes, updateChangelog, updateReadmeTable } from "./release.ts";
 
 test("bumpVersion", () => {
   assert.equal(bumpVersion("0.0.0", "major"), "1.0.0");
@@ -38,4 +38,39 @@ test("updateReadmeTable adds rows, newest first", () => {
   const two = updateReadmeTable(one, "1.1.0", "17, 18");
   assert.ok(two.indexOf("| 1.1.0 |") < two.indexOf("| 1.0.0 |"));
   assert.equal(updateReadmeTable(two, "1.1.0", "17, 18"), two);
+});
+
+test("extractReleaseNotes returns one section body", () => {
+  const log = [
+    "# Changelog",
+    "",
+    "## [Unreleased]",
+    "",
+    "## [1.1.0] - 2026-12-19",
+    "",
+    "Tested with Forgejo: v17.0.4",
+    "",
+    "### Added",
+    "",
+    "- B",
+    "",
+    "## [1.0.0] - 2026-12-18",
+    "",
+    "- A",
+    "",
+    "[Unreleased]: https://x/compare/v1.1.0...HEAD",
+  ].join("\n");
+  assert.equal(
+    extractReleaseNotes(log, "1.1.0"),
+    "Tested with Forgejo: v17.0.4\n\n### Added\n\n- B\n",
+  );
+  assert.equal(extractReleaseNotes(log, "1.0.0"), "- A\n");
+});
+
+test("extractReleaseNotes fails on a missing or empty section", () => {
+  assert.throws(() => extractReleaseNotes("## [Unreleased]\n\n- A\n", "1.0.0"), /no section/);
+  assert.throws(
+    () => extractReleaseNotes("## [1.0.0] - d\n\n## [0.9.0] - d\n- x\n", "1.0.0"),
+    /empty/,
+  );
 });
