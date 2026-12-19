@@ -108,6 +108,8 @@ mise run qa:matrix             # screenshots on every supported major
 - **Update for a new Forgejo major:** run `mise run support:update`, then `mise run check`. Fix the tokens in `src/tokens.ts`. Run `mise run qa:matrix`. Release a MINOR version.
 - **Release:** run `mise run release -- minor`. Add `--dry-run` to see the result first. The script does not push. After approval, push the branch and the tag. The GitHub Actions workflow then publishes the release with the tarball and a checksum.
 
+CI runs `mise run check` and `mise run test` on each pull request.
+
 See [AGENTS.md](AGENTS.md) for all details.
 
 ## License

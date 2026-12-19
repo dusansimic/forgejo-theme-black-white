@@ -207,6 +207,12 @@ QA details:
 - `playwright.config.ts`, `tests/env.ts` (URL, themes), `tests/global-setup.ts` (login, saved in `screenshots/.auth/`), `tests/global-teardown.ts` (puts the dev user back on `bw-auto`), `tests/screens.spec.ts` (the page list). Output: `screenshots/forgejo-<major>/<theme>/<page>.png`, with themes `bw-light`, `bw-dark`, `bw-auto-light`, `bw-auto-dark`. Tests fail only on an HTTP error or a missing element. A person reviews the images.
 - Fomantic hardcodes white text on colored buttons and labels. `src/overrides.css` sets `--color-primary-contrast` on filled (not basic) ones instead (black in dark mode). `src/overrides-dark.css` does the same for basic red buttons, which upstream dark fills.
 
+CI:
+
+- `.github/workflows/ci.yml` runs on pull requests to `main` and on pushes to `main`. It runs `mise run check` and `mise run test`.
+- It does not run Playwright, podman or the tasks `qa`, `qa:shots` and `qa:matrix`. They need local Forgejo containers. Run `qa:matrix` on your machine.
+- The setup steps are copied from `release.yml`: checkout, mise-action (with its cache) and `pnpm install --frozen-lockfile`. When you change them in one file, change them in the other.
+
 Dev container details:
 
 - Scripts: `scripts/dev-init.sh`, `scripts/dev.sh` (up, down, logs, reset), `scripts/dev-seed.sh`, shared helpers in `scripts/dev-lib.sh`. Seed files are in `dev/seed/` (tracked). Needs `jq`, `curl`, `ss` and `skopeo`.
@@ -227,7 +233,8 @@ mise.toml  package.json  pnpm-lock.yaml  tsconfig.json
 src/        palette.ts ramps.ts tokens.ts chroma.ts (+ chroma.test.ts) overrides.css overrides-light.css overrides-dark.css (the last two are optional) parity-allowlist.ts
 scripts/    build.ts swatches.ts supported.ts upstream-sync.ts check-parity.ts check-contrast.ts release.ts pack.ts release-notes.ts dev-init.sh dev.sh dev-lib.sh dev-seed.sh
             lib/ (css-vars.ts, support.ts, release.ts, pack.ts)  fixtures/ (release-schedule.json for tests)
-.github/workflows/      release.yml (publishes the GitHub release when a tag vX.Y.Z is pushed)
+.github/workflows/      ci.yml (runs `mise run check` and `mise run test` on pull requests to main and pushes to main)
+                        release.yml (publishes the GitHub release when a tag vX.Y.Z is pushed)
 dev/seed/               seed files for dev:seed
 support.json            generated, committed
 upstream/<tag>/         upstream reference CSS, committed
@@ -243,7 +250,7 @@ AGENTS.md  CLAUDE.md -> AGENTS.md  README.md  CHANGELOG.md  LICENSE
 ## 8. Rules for agents
 
 - Never edit `dist/` by hand. Change `src/` and run `mise run build`.
-- Run `mise run check` before each commit. It must pass.
+- Run `mise run check` before each commit. It must pass. CI runs it too.
 - Commit messages: Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, …). Do not add a "Co-authored-by" or "authored by" footer.
 - Add user-visible changes to `## [Unreleased]` in `CHANGELOG.md`.
 - Do not push, tag or publish without approval from Dušan.
